@@ -70,8 +70,10 @@ export default function App() {
               Your evidence-linked persona report arrives in{" "}
               <strong>Sprint 6</strong>: inferred demographics, IAB segments,
               anomalies — every claim showing its evidence and confidence.
-              Inference itself (local Ollama or bring-your-own-key cloud,
-              after the Sprint 4 privacy gate) lands in Sprint 5.
+              Inference runs from the Analyze tab through the Sprint 4
+              privacy gate (Sprint 5: local Ollama or bring-your-own-key
+              cloud, evidence-linked claims only); this dashboard is
+              Sprint 6.
             </p>
           </section>
         )}

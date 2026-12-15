@@ -1,10 +1,14 @@
 import { useMemo, useState } from "react";
 import { DEMO_PERSONAS, generateDemoSignals } from "../lib/demo/generate";
 import { summarizeSignals } from "../lib/demo/stats";
+import { buildDemoProfile } from "../lib/inference/demoProfile";
+import { sanitizeProfile } from "../lib/inference/schema";
+import ProfileView from "./ProfileView";
 
 export default function DemoPage() {
   const [personaId, setPersonaId] = useState(DEMO_PERSONAS[0].id);
   const [seed, setSeed] = useState(42);
+  const [showReport, setShowReport] = useState(false);
 
   const persona = DEMO_PERSONAS.find((p) => p.id === personaId) ?? DEMO_PERSONAS[0];
   const signals = useMemo(
@@ -21,7 +25,7 @@ export default function DemoPage() {
           🎭 <strong>DEMO DATA</strong> — synthetic persona, generated locally.
           Nothing here is real, and nothing leaves this device. This is the
           same signal pipeline your real export will flow through; the LLM
-          persona narrative is Sprint 5.
+          persona narrative runs on the Analyze tab (Sprint 5).
         </p>
         <h2>Demo mode</h2>
         <p>Pick a fictional persona (seeded generator — same seed, same data):</p>
@@ -32,7 +36,10 @@ export default function DemoPage() {
               type="button"
               className={p.id === personaId ? "nav-button active" : "nav-button"}
               aria-pressed={p.id === personaId}
-              onClick={() => setPersonaId(p.id)}
+              onClick={() => {
+                setPersonaId(p.id);
+                setShowReport(false);
+              }}
             >
               {p.label}
             </button>
@@ -40,7 +47,14 @@ export default function DemoPage() {
         </div>
         <p className="muted">
           {persona.blurb} · seed <code>{seed}</code>{" "}
-          <button type="button" className="quiet" onClick={() => setSeed((s) => s + 1)}>
+          <button
+            type="button"
+            className="quiet"
+            onClick={() => {
+              setSeed((s) => s + 1);
+              setShowReport(false);
+            }}
+          >
             New variation (seed +1)
           </button>
         </p>
@@ -84,8 +98,27 @@ export default function DemoPage() {
         </div>
         <p className="muted">
           Hover a bar for its hour. Circadian pattern is one of the signals the
-          Sprint 5 inference stage reasons over.
+          inference stage reasons over.
         </p>
+      </section>
+
+      <section className="card">
+        <h3>Preview report (rule-based — no LLM)</h3>
+        <p className="muted">
+          Sprint 5 inference on the Analyze tab uses a real LLM through the
+          privacy gate. Demo Mode instead derives this preview directly
+          from signal statistics — same schema, same evidence rules,
+          nothing invented: unknown demographics stay null.
+        </p>
+        <button type="button" onClick={() => setShowReport((v) => !v)}>
+          {showReport ? "Hide preview report" : "Generate preview report"}
+        </button>
+        {showReport && (
+          <ProfileView
+            profile={sanitizeProfile(buildDemoProfile(signals, persona.topics.map((t) => t.text))).profile}
+            footer="Rule-based demo preview · synthetic data · no model was called"
+          />
+        )}
       </section>
     </>
   );

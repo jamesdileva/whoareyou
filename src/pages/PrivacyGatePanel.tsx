@@ -2,35 +2,49 @@ import { useEffect, useMemo, useState } from "react";
 import type { Signal } from "../lib/signals";
 import { assertGatePassed, buildPayload, estimateCostUsd } from "../lib/gate";
 import { detectOllama, type OllamaStatus } from "../lib/ollama";
+import type { InferenceRequest, InferenceRunResult } from "../lib/inference/pipeline";
+import ProfileView from "./ProfileView";
 
 type Mode = "local" | "cloud";
 
 /**
- * Sprint 4 🔒 Payload Preview + inference-mode picker.
+ * Sprint 4 🔒 gate UI + Sprint 5 sender hook.
  * The confirm checkbox + assertGatePassed() are structural requirements:
- * a future sender (Sprint 5) cannot send without the exact payload id
- * confirmed here. Sprint 4 sends nothing anywhere.
+ * the pipeline re-asserts the gate before any provider contact or cache
+ * use. Without onRunInference (e.g. standalone rendering) send stays demo.
  */
-export default function PrivacyGatePanel({ signals }: { signals: Signal[] }) {
+export default function PrivacyGatePanel({
+  signals,
+  onRunInference,
+}: {
+  signals: Signal[];
+  onRunInference?: (req: InferenceRequest) => Promise<InferenceRunResult>;
+}) {
   const payload = useMemo(() => buildPayload(signals), [signals]);
   const [confirmed, setConfirmed] = useState(false);
   const [mode, setMode] = useState<Mode>("local");
   const [apiKey, setApiKey] = useState("");
+  const [model, setModel] = useState("");
+  const [baseUrl, setBaseUrl] = useState("");
   const [pricePerM, setPricePerM] = useState("1.25");
   const [ollama, setOllama] = useState<OllamaStatus | null>(null);
   const [checking, setChecking] = useState(false);
   const [gateMsg, setGateMsg] = useState<string | null>(null);
+  const [running, setRunning] = useState(false);
+  const [runResult, setRunResult] = useState<InferenceRunResult | null>(null);
 
   // Any new payload (new parse / different merge view) voids prior confirmation.
   useEffect(() => {
     setConfirmed(false);
     setGateMsg(null);
+    setRunResult(null);
   }, [payload.id]);
 
   const price = Number.parseFloat(pricePerM);
   const estimatedCost = estimateCostUsd(payload.totalTokens, Number.isFinite(price) ? price : 0);
-  const cloudReady = mode === "cloud" && apiKey.trim().length > 0;
-  const sendDisabled = !confirmed || (mode === "cloud" && !cloudReady);
+  const cloudReady =
+    mode === "cloud" && apiKey.trim().length > 0 && baseUrl.trim().length > 0 && model.trim().length > 0;
+  const sendDisabled = !confirmed || running || (mode === "cloud" && !cloudReady);
 
   async function handleCheckOllama() {
     setChecking(true);
@@ -38,22 +52,44 @@ export default function PrivacyGatePanel({ signals }: { signals: Signal[] }) {
     setChecking(false);
   }
 
-  function handleSendAttempt() {
+  async function handleSendAttempt() {
     try {
       assertGatePassed(payload, confirmed ? payload.id : null);
     } catch (err) {
       setGateMsg(err instanceof Error ? err.message : String(err));
       return;
     }
-    if (mode === "cloud" && !apiKey.trim()) {
-      setGateMsg("Cloud mode needs your API key (held in memory only, never stored).");
+    if (mode === "cloud") {
+      if (!apiKey.trim()) {
+        setGateMsg("Cloud mode needs your API key (held in memory only, never stored).");
+        return;
+      }
+      if (!baseUrl.trim() || !model.trim()) {
+        setGateMsg("Cloud mode needs a base URL and model name.");
+        return;
+      }
+    }
+    if (!onRunInference) {
+      setGateMsg("Gate passed — but no inference runner is wired in this view, so nothing was sent.");
       return;
     }
-    setGateMsg(
-      mode === "local"
-        ? "Gate passed for LOCAL mode. Inference arrives in Sprint 5 — in this build nothing was sent anywhere."
-        : "Gate passed for CLOUD mode. Inference arrives in Sprint 5 — in this build nothing was sent anywhere.",
-    );
+    setRunning(true);
+    setGateMsg(null);
+    try {
+      const result = await onRunInference({
+        payload,
+        confirmationId: payload.id,
+        mode,
+        model: model.trim(),
+        baseUrl: baseUrl.trim() || undefined,
+        apiKey: apiKey.trim() || undefined,
+      });
+      setRunResult(result);
+    } catch (err) {
+      setGateMsg(`Inference failed: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setRunning(false);
+    }
   }
 
   return (
@@ -126,7 +162,10 @@ export default function PrivacyGatePanel({ signals }: { signals: Signal[] }) {
           {ollama !== null &&
             (ollama.available ? (
               <span role="status">
-                ✅ Ollama reachable — models: {ollama.models.join(", ") || "(none pulled yet)"}
+                ✅ Ollama reachable — models:{" "}
+                {ollama.models
+                  .map((m) => (m.endsWith(":cloud") ? `${m} ☁ (Ollama Cloud — leaves this device!)` : m))
+                  .join(", ") || "(none pulled yet)"}
               </span>
             ) : (
               <span role="status">
@@ -138,6 +177,32 @@ export default function PrivacyGatePanel({ signals }: { signals: Signal[] }) {
               </span>
             ))}
           <br />
+          <label>
+            Model:{" "}
+            <input
+              type="text"
+              value={model}
+              onChange={(e) => setModel(e.target.value)}
+              placeholder="llama3.1 (default)"
+              aria-label="Local model name"
+            />
+          </label>
+          {ollama?.available && ollama.models.length > 0 && (
+            <span>
+              {" "}
+              {ollama.models.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className="quiet"
+                  onClick={() => setModel(m)}
+                >
+                  {m}
+                </button>
+              ))}
+            </span>
+          )}
+          <br />
           <span className="muted">
             Token estimate still applies (context-window limits), but local
             cost is $0.
@@ -147,6 +212,28 @@ export default function PrivacyGatePanel({ signals }: { signals: Signal[] }) {
 
       {mode === "cloud" && (
         <p>
+          <label>
+            Base URL (OpenAI-compatible, https):{" "}
+            <input
+              type="text"
+              value={baseUrl}
+              onChange={(e) => setBaseUrl(e.target.value)}
+              placeholder="https://your-provider.example/v1"
+              aria-label="Cloud base URL"
+            />
+          </label>
+          <br />
+          <label>
+            Model:{" "}
+            <input
+              type="text"
+              value={model}
+              onChange={(e) => setModel(e.target.value)}
+              placeholder="provider model name"
+              aria-label="Cloud model name"
+            />
+          </label>
+          <br />
           <label>
             API key (memory only — never stored, never logged):{" "}
             <input
@@ -186,20 +273,34 @@ export default function PrivacyGatePanel({ signals }: { signals: Signal[] }) {
         </label>
       </p>
       <button type="button" onClick={handleSendAttempt} disabled={sendDisabled}>
-        {mode === "local" ? "Send to local model (Sprint 5)" : "Send to cloud (Sprint 5)"}
+        {running
+          ? "Running inference…"
+          : mode === "local"
+            ? "Run local inference"
+            : "Run cloud inference"}
       </button>
-      {sendDisabled && (
+      {sendDisabled && !running && (
         <span className="muted">
           {" "}
           {!confirmed
             ? "Disabled until the preview above is confirmed."
-            : "Cloud mode also needs an API key above."}
+            : "Cloud mode also needs base URL, model, and API key above."}
         </span>
       )}
       {gateMsg !== null && (
-        <p role="status" className="notice">
+        <p role="alert" className="notice">
           {gateMsg}
         </p>
+      )}
+
+      {runResult && (
+        <div>
+          <h4>Your mirror (inference result)</h4>
+          <ProfileView
+            profile={runResult.profile}
+            footer={`Provider ${runResult.providerLabel} · model ${runResult.modelId} · prompts ${runResult.promptVersion} · ${runResult.fromCache ? "cached result · " : ""}${new Date(runResult.generatedAt).toLocaleString()} · ${runResult.droppedClaims.length} claim(s) dropped for lack of evidence${runResult.droppedClaims.length ? `: ${runResult.droppedClaims.join(", ")}` : ""}`}
+          />
+        </div>
       )}
     </section>
   );

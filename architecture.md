@@ -203,8 +203,9 @@ Hardening vs. the draft's free-form Markdown output:
    2026-12-14 (worklog D7): TS + React 19 + Vite 6 scaffolded in Sprint 0.**
 2. Ollama UX: detect-only vs. guided install instructions (recommend detect +
    clear docs; bundling is phase 2).
-3. Cloud providers shortlist under ZDR terms (Gemini API etc. — verify terms
-   at implementation time, don't trust this doc forever).
+3. ~~Cloud providers shortlist under ZDR terms~~ — **Resolved 2026-12-14
+   (worklog D8): no vendor hardcoded. Ollama local + user-configured
+   OpenAI-compatible endpoint (BYOK, https-only enforced in code).**
 4. Phase-2 broker PDF parsing: client-side PDF text extraction
    (pdf.js) vs. user-pasted text. PDFs are messy; scope carefully.
 5. Naming/branding finalization ("Data Mirror" is a working title).

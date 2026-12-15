@@ -64,12 +64,12 @@ no real user data anywhere in the repo, docs/worklog updated, privacy rules
 ## Sprint 5 — Inference pipeline (M/L)
 *Goal: evidence-linked persona from sanitized summaries.*
 
-- [ ] 3-stage pipeline (domain → cross-domain → ad-broker/IAB) per architecture.md §7, prompts versioned in one place
-- [ ] Structured JSON output + schema validation + retry/repair on invalid output
-- [ ] Evidence-linked claims; confidence; inferred-vs-stated labelling
-- [ ] Cache by dataset hash; re-run diff stub (seeds the phase-2 timeline)
+- [x] 3-stage pipeline (domain → cross-domain → ad-broker/IAB) per architecture.md §7, prompts versioned in one place (`src/lib/inference/prompts.ts`, `persona-v1`)
+- [x] Structured JSON output + schema validation + retry/repair on invalid output (tolerant extraction, one repair retry; provider errors not retried)
+- [x] Evidence-linked claims; confidence; inferred-vs-stated labelling (evidence-free claims dropped by `sanitizeProfile` and reported)
+- [x] Cache by dataset hash; re-run diff stub (seeds the phase-2 timeline) — payload fingerprint + provider/model/prompt-version key, IndexedDB-backed; `diffProfiles` implemented
 
-**Accept:** demo personas produce plausible, evidence-cited reports; unsupported claims are visibly flagged/dropped.
+**Accept:** ✅ met 2026-12-14 — unit suite green with scripted mock provider (incl. invented-claim drop + repair-retry + cache/gate interplay); **live run** against local `llama3.1:8b` via env-gated `live-ollama.test.ts`: 40 synthetic demo signals → evidence-backed profile, 0 dropped claims, ~5.4 min for 6 calls. Demo Mode also gains a rule-based no-LLM preview report. Provider decision D8: Ollama + user-configured OpenAI-compatible endpoint (no vendor hardcoding); `:cloud` Ollama models flagged in UI as leaving the device.
 
 ## Sprint 6 — Dashboard, report & export (M)
 *Goal: the "mirror" moment, shareable.*

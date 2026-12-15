@@ -15,6 +15,7 @@ factual: what changed, why, how it was verified.
 | D5 | 2026-12-14 | Broker-PDF cross-check (draft §2) deferred to phase 2; MVP = behavioral sources only | Scope control; PDF parsing is its own risky project |
 | D6 | 2026-12-14 | Cloud inference gated behind sanitization + Payload Preview (Sprint 4) before any LLM integration | Privacy promise must be structural, not a promise (privacy-security.md) |
 | D7 | 2026-12-14 | Stack confirmed: TS + React 19 + Vite 6, ESLint 9, Vitest 3; CSP served as response header (strict in preview/prod, relaxed only for dev HMR) | architecture.md §2 recommendation accepted; header CSP avoids dev/prod divergence |
+| D8 | 2026-12-14 | Providers: Ollama (local) + any user-configured OpenAI-compatible cloud endpoint (BYOK); no vendor hardcoded. Cloud base URL must be https (or localhost gateway) | Vendor terms/ZDR change often; user owns endpoint choice + key. Ollama `:cloud` models flagged in UI as leaving the device |
 
 ## Entries
 
@@ -125,6 +126,26 @@ factual: what changed, why, how it was verified.
 - Verified: typecheck/lint/test (68 tests, +21)/build pass; preview smoke
   200. Caught+fixed one TS nullability and one lint prefer-const en route.
 - Next: Sprint 5 (inference pipeline) consuming this gate.
+
+### 2026-12-14 — Sprint 5: inference pipeline
+- Core (`src/lib/inference/`): versioned prompts (`persona-v1`, 3 stages),
+  tolerant JSON extraction, persona schema + validation, evidence req.
+  (`sanitizeProfile` drops evidence-free claims and reports them),
+  providers (Ollama `/api/chat` format:json; OpenAI-compatible cloud with
+  https-only base URL enforcement, D8), pipeline with gate-first assert,
+  one repair retry (provider errors not retried), IndexedDB result cache
+  keyed by payload fingerprint, `diffProfiles` stub.
+- Rule-based `buildDemoProfile` (no LLM) + shared ProfileView; Analyze
+  gate panel now runs real inference (local/cloud, model pickers, Ollama
+  model chips with `:cloud` flagged as leaving the device); Demo Mode
+  gains preview reports.
+- Verified: typecheck/lint/test (86 passed, live test skipped by default;
+  +18 inference tests incl. scripted-provider gate/repair/cache matrix).
+  **Live run** vs local llama3.1:8b (env-gated test, synthetic data only,
+  refuses `:cloud` models): profile produced, 0 dropped claims, 322 s for
+  6 calls — local inference works but is slow; cloud BYOK path unit-tested
+  with mocked fetch only (no key/endpoint exercised live).
+- Next: Sprint 6 (dashboard + export/share card).
 
 ### YYYY-MM-DD — Title
 - What changed / why:

@@ -9,6 +9,13 @@ import {
 } from "../lib/parserClient";
 import type { CombinedParseResult } from "../lib/normalize";
 import PrivacyGatePanel from "./PrivacyGatePanel";
+import { CloudProvider, OllamaProvider } from "../lib/inference/providers";
+import {
+  runInference,
+  type InferenceRequest,
+  type InferenceRunResult,
+} from "../lib/inference/pipeline";
+import { kvCacheStore } from "../lib/inference/cache";
 import { summarizeSignals } from "../lib/demo/stats";
 import type { FileCoverage } from "../lib/adapters/google";
 
@@ -120,6 +127,35 @@ export default function AnalyzePage() {
     } finally {
       worker.terminate();
     }
+  }
+
+  async function handleRunInference(req: InferenceRequest): Promise<InferenceRunResult> {
+    const provider =
+      req.mode === "local"
+        ? new OllamaProvider({ model: req.model || undefined })
+        : new CloudProvider({
+            baseUrl: req.baseUrl ?? "",
+            apiKey: req.apiKey ?? "",
+            model: req.model,
+          });
+    const coverageSummary = [
+      result?.google
+        ? `Google ${result.google.coverage.dateFrom ?? "?"}→${result.google.coverage.dateTo ?? "?"} (${result.google.coverage.filesFound.join(", ")})`
+        : null,
+      result?.meta
+        ? `Meta ${result.meta.coverage.dateFrom ?? "?"}→${result.meta.coverage.dateTo ?? "?"} (${result.meta.coverage.filesFound.join(", ")})`
+        : null,
+    ]
+      .filter(Boolean)
+      .join("; ");
+    return runInference({
+      provider,
+      payload: req.payload,
+      confirmationId: req.confirmationId,
+      adInterests: result?.meta?.adInterests ?? [],
+      coverageSummary,
+      cache: kvCacheStore(),
+    });
   }
 
   return (
@@ -297,7 +333,9 @@ export default function AnalyzePage() {
             </p>
           </section>
 
-          {viewSignals && <PrivacyGatePanel signals={viewSignals} />}
+          {viewSignals && (
+            <PrivacyGatePanel signals={viewSignals} onRunInference={handleRunInference} />
+          )}
         </>
       )}
     </>
