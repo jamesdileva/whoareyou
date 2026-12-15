@@ -1,4 +1,15 @@
 import type { Signal, SignalKind } from "../signals";
+import {
+  asArray,
+  asNumber,
+  asString,
+  classifyDomain,
+  coarsenEpochMs,
+  coarsenTime,
+  isRecord,
+} from "./shared";
+
+export { classifyDomain };
 
 /**
  * Google Takeout adapter (Sprint 2) — architecture.md §4 contract:
@@ -31,71 +42,6 @@ export interface GoogleParseResult {
 const SOURCE = "google_takeout";
 const MAX_SIGNALS_PER_FILE = 20_000;
 const MAX_LOCATION_SIGNALS = 5_000;
-
-const CODE_RE = /\b(api|sdk|javascript|typescript|python|rust|golang|docker|kubernetes|github|regex|sql|html|css|shader|blender|godot|unity|unreal|linux|terminal|compiler|debug)\b/;
-const COMMERCE_RE = /\b(buy|price|sale|deal|discount|coupon|order|shipping|cheapest|in stock)\b|\$\s?\d/;
-const FINANCE_RE = /\b(stock|etf|index fund|credit card|loan|mortgage|interest rate|investing|budget)\b/;
-const HEALTH_RE = /\b(symptom|doctor|clinic|diagnosis|vitamin|workout|yoga|insomnia|therapy)\b/;
-const EDUCATION_RE = /\b(tutorial|course|lecture|how to|what is|explained)\b/;
-
-export function classifyDomain(text: string, fallback = "web"): string {
-  const t = text.toLowerCase();
-  if (CODE_RE.test(t)) return "technical/code";
-  if (FINANCE_RE.test(t)) return "finance";
-  if (COMMERCE_RE.test(t)) return "e-commerce";
-  if (HEALTH_RE.test(t)) return "health";
-  if (EDUCATION_RE.test(t)) return "education";
-  return fallback;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function asString(value: unknown): string | undefined {
-  return typeof value === "string" && value.length > 0 ? value : undefined;
-}
-
-function asNumber(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
-}
-
-/** Takeout JSON is usually an array, sometimes wrapped in an object. */
-function asArray(data: unknown): unknown[] {
-  if (Array.isArray(data)) return data;
-  if (isRecord(data)) {
-    for (const key of ["events", "activities", "items", "locations", "bookmarks", "history", "data"]) {
-      const value = data[key];
-      if (Array.isArray(value)) return value;
-    }
-    const firstArray = Object.values(data).find((v) => Array.isArray(v));
-    if (Array.isArray(firstArray)) return firstArray;
-  }
-  return [];
-}
-
-interface CoarseTime {
-  ts_bucket: string;
-  hour_bucket: number;
-}
-
-function coarsenTime(iso: string | undefined): CoarseTime | null {
-  if (!iso) return null;
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return null;
-  return {
-    ts_bucket: `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`,
-    hour_bucket: date.getUTCHours(),
-  };
-}
-
-function coarsenEpochMs(ms: number): CoarseTime {
-  const date = new Date(ms);
-  return {
-    ts_bucket: `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`,
-    hour_bucket: date.getUTCHours(),
-  };
-}
 
 function basename(path: string): string {
   const parts = path.split(/[\\/]/);

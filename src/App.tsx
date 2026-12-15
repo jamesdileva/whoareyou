@@ -81,7 +81,7 @@ export default function App() {
 
       <footer className="app-footer">
         <p>
-          Sprint 0 scaffold · Analysis runs 100% locally ·{" "}
+          Analysis runs 100% locally ·{" "}
           <span>Delete my data</span> (top right) wipes everything stored in
           this browser.
         </p>

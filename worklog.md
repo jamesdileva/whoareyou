@@ -78,7 +78,30 @@ factual: what changed, why, how it was verified.
   before JSON.parse (incremental streaming deferred to Sprint 7).
 - Next: Sprint 3 (Meta parser + normalization hardening).
 
-<!-- Template for future entries:
+### 2026-12-14 — Sprint 3: Meta parser + normalization hardening
+- Extracted shared adapter helpers (`src/lib/adapters/shared.ts`: tolerant
+  JSON shapes, timestamp dialects incl. Meta epoch-seconds, domain
+  classifier, 500-char text cap, dedupe key); Google adapter refactored
+  onto them with zero test changes (65 lines of duplication removed).
+- Meta adapter (`src/lib/adapters/meta.ts`): path-categorized tolerant
+  walker — ad interests (distinct advertiser-stated list + timed
+  `advertiser-profile` signals), searches, videos watched, interactions;
+  about-you/profile counted as coverage only and never emitted as signals
+  (identifiers stay out of the stream); HTML exports get re-request-as-JSON
+  guidance; corrupt files degrade per-file.
+- Normalization (`src/lib/normalize.ts`): cross-source merge with dedupe,
+  empty-text filtering, text truncation, sorted canonical stream,
+  provenance counts, and a weak same-person heuristic presented as a
+  user-overridable suggestion with reasons.
+- Worker/client generalized to combined parses (auto-detect Google/Meta,
+  both when present); Analyze UI gains source mode, merge toggle,
+  advertiser-interests panel, per-source coverage.
+- Verified: typecheck/lint/test (47 tests, +13)/build pass; preview smoke
+  test 200 for root + worker asset. Two initial test failures were fixture/
+  assertion bugs (string-vs-numeric sort, 2-vs-3 overlapping months),
+  fixed in the fixture — implementation was correct in both cases.
+- Next: Sprint 4 (sanitization gate 🔒: PII scrubber, Payload Preview,
+  token/cost estimator). Meta text remains local-only until that gate.
 
 ### YYYY-MM-DD — Title
 - What changed / why:

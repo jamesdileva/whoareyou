@@ -1,4 +1,5 @@
-import type { GoogleParseResult } from "./adapters/google";
+import type { CombinedParseResult } from "./normalize";
+import type { SourceMode } from "../workers/parser.worker";
 
 /** Main-thread client for the parser worker. */
 
@@ -31,19 +32,23 @@ export class ParseCancelledError extends Error {
 }
 
 export interface ParseHandle {
-  promise: Promise<GoogleParseResult>;
+  promise: Promise<CombinedParseResult>;
   cancel: () => void;
 }
+
+export type { SourceMode };
 
 let nextId = 1;
 
 /**
- * Parses a Google Takeout (zip parts and/or loose files) in a fresh worker.
- * Progress is reported via callback; cancel() asks the worker to stop and
- * terminates it as a backstop.
+ * Parses an export (zip parts and/or loose files) in a fresh worker.
+ * sourceMode "auto" detects Google vs Meta from file paths and runs both
+ * when both are present. Progress via callback; cancel() asks the worker
+ * to stop and terminates it as a backstop.
  */
-export function parseGoogleInWorker(
+export function parseInWorker(
   files: File[],
+  sourceMode: SourceMode,
   onProgress?: (message: string) => void,
 ): ParseHandle {
   const worker = createParserWorker();
@@ -52,7 +57,7 @@ export function parseGoogleInWorker(
   let cancelTimer: number | undefined;
   let rejectPromise: ((err: Error) => void) | null = null;
 
-  const promise = new Promise<GoogleParseResult>((resolve, reject) => {
+  const promise = new Promise<CombinedParseResult>((resolve, reject) => {
     rejectPromise = reject;
     const finish = (settle: () => void) => {
       if (settled) return;
@@ -68,7 +73,7 @@ export function parseGoogleInWorker(
       if (data.type === "progress") {
         onProgress?.(String(data.message ?? ""));
       } else if (data.type === "result") {
-        finish(() => resolve(data.result as GoogleParseResult));
+        finish(() => resolve(data.result as CombinedParseResult));
       } else if (data.type === "cancelled") {
         finish(() => reject(new ParseCancelledError()));
       } else if (data.type === "error") {
@@ -79,7 +84,7 @@ export function parseGoogleInWorker(
     worker.addEventListener("error", (e) =>
       finish(() => reject(new Error(e.message || "Parser worker error"))),
     );
-    worker.postMessage({ type: "parse-google", id, files });
+    worker.postMessage({ type: "parse", id, files, sourceMode });
   });
 
   return {

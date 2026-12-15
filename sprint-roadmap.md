@@ -45,11 +45,11 @@ no real user data anywhere in the repo, docs/worklog updated, privacy rules
 ## Sprint 3 — Meta parser + normalization hardening (M)
 *Goal: second source + the canonical signal stream is stable.*
 
-- [ ] Meta adapter: ads/interests, about-you, interactions, searches, videos
-- [ ] Normalize both sources to the §5 signal schema; dedupe/filter rules; domain categorization
-- [ ] Cross-source identity merge ("same person?" sanity heuristics, user-correctable)
+- [x] Meta adapter: ads/interests, about-you (coverage-only, never emitted), interactions, searches, videos
+- [x] Normalize both sources to the §5 signal schema; dedupe/filter rules; domain categorization (shared helpers extracted to `adapters/shared.ts`; Google adapter refactored onto them, tests unchanged)
+- [x] Cross-source identity merge ("same person?" sanity heuristics, user-correctable — suggestion with reasons + override toggle in Analyze UI)
 
-**Accept:** combined Google+Meta fixture yields one coherent stream; ad-interest files (the literal "what they think you are" list) surface in UI.
+**Accept:** ✅ met 2026-12-14 — combined Google+Meta fixture merges into one sorted, cross-source-deduped stream (normalize tests); advertiser-stated interests surface as their own UI panel and as a distinct non-signal list.
 
 ## Sprint 4 — Sanitization & token budget 🔒 (M)
 *Goal: the privacy gate. Nothing leaves the device before this exists.*

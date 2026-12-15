@@ -151,6 +151,11 @@ button.quiet {
   min-width: 4px;
 }
 
+.interest-chip {
+  margin: 0 0.3rem 0.4rem 0;
+  font-weight: 400;
+}
+
 .app-footer {
   margin-top: 3rem;
   font-size: 0.85rem;
