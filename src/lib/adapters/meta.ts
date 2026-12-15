@@ -1,12 +1,11 @@
 import type { Signal, SignalKind } from "../signals";
-import type { FileCoverage } from "./google";
 import {
-  asString,
   classifyDomain,
   coarsenTimestampValue,
-  isRecord,
   signalKey,
   truncateText,
+  walkEntries,
+  type FileCoverage,
 } from "./shared";
 
 /**
@@ -76,42 +75,6 @@ function categorize(path: string): Category {
 const TEXT_KEYS = ["title", "name", "text", "value", "interest", "topic", "comment", "description"];
 const TIME_KEYS = ["timestamp", "time", "creation_time", "created_at", "date"];
 
-interface RawEntry {
-  text: string;
-  timeRaw: unknown;
-}
-
-function walk(node: unknown, collectBareStrings: boolean, depth: number, out: RawEntry[]): void {
-  if (depth > 10) return;
-  if (typeof node === "string") {
-    if (collectBareStrings) out.push({ text: node, timeRaw: undefined });
-    return;
-  }
-  if (Array.isArray(node)) {
-    for (const child of node) walk(child, collectBareStrings, depth + 1, out);
-    return;
-  }
-  if (!isRecord(node)) return;
-
-  let text: string | undefined;
-  for (const key of TEXT_KEYS) {
-    text = asString(node[key]);
-    if (text) break;
-  }
-  if (text) {
-    let timeRaw: unknown;
-    for (const key of TIME_KEYS) {
-      if (node[key] !== undefined) {
-        timeRaw = node[key];
-        break;
-      }
-    }
-    out.push({ text, timeRaw });
-    return;
-  }
-  for (const value of Object.values(node)) walk(value, collectBareStrings, depth + 1, out);
-}
-
 export function parseMeta(entries: Record<string, string>): MetaParseResult {
   const paths = Object.keys(entries).sort();
   const signals: Signal[] = [];
@@ -154,8 +117,11 @@ export function parseMeta(entries: Record<string, string>): MetaParseResult {
       continue;
     }
 
-    const rawEntries: RawEntry[] = [];
-    walk(data, category === "ads", 0, rawEntries);
+    const rawEntries = walkEntries(data, {
+      textKeys: TEXT_KEYS,
+      timeKeys: TIME_KEYS,
+      collectBareStrings: category === "ads",
+    });
 
     if (category === "profile") {
       // Coverage only — identifiers never become signals (see header note).

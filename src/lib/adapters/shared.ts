@@ -98,3 +98,106 @@ export function truncateText(text: string): string {
 export function signalKey(s: Signal): string {
   return `${s.kind}|${s.text.trim().toLowerCase()}|${s.ts_bucket}|${s.hour_bucket}|${s.place}`;
 }
+
+/* --- Phase 2 Sprint 12: shared generic-adapter plumbing --- */
+
+export interface FileCoverage {
+  file: string;
+  entriesParsed: number;
+  signals: number;
+  error?: string;
+}
+
+export interface GenericParseResult {
+  signals: Signal[];
+  adInterests: string[];
+  coverage: {
+    filesFound: string[];
+    filesMissing: string[];
+    perFile: FileCoverage[];
+    dateFrom: string | null;
+    dateTo: string | null;
+    truncatedFiles: string[];
+    ignoredFiles: number;
+  };
+}
+
+export function buildGenericResult(
+  signals: Signal[],
+  perFile: FileCoverage[],
+  foundLabels: string[],
+  allLabels: string[],
+  truncatedFiles: string[],
+  ignoredFiles: number,
+  adInterests: string[] = [],
+): GenericParseResult {
+  const months = signals.map((s) => s.ts_bucket).sort();
+  return {
+    signals,
+    adInterests,
+    coverage: {
+      filesFound: foundLabels,
+      filesMissing: allLabels.filter((l) => !foundLabels.includes(l)),
+      perFile,
+      dateFrom: months[0] ?? null,
+      dateTo: months[months.length - 1] ?? null,
+      truncatedFiles,
+      ignoredFiles,
+    },
+  };
+}
+
+export interface WalkedEntry {
+  text: string;
+  timeRaw: unknown;
+  record: Record<string, unknown>;
+}
+
+/**
+ * Tolerant timed-entry walker over parsed JSON of unknown shape:
+ * records carrying a text-ish key + optional time-ish key become entries.
+ */
+export function walkEntries(
+  node: unknown,
+  opts: { textKeys: string[]; timeKeys: string[]; collectBareStrings?: boolean },
+  depth = 0,
+  out: WalkedEntry[] = [],
+): WalkedEntry[] {
+  if (depth > 12) return out;
+  if (typeof node === "string") {
+    if (opts.collectBareStrings) out.push({ text: node, timeRaw: undefined, record: {} });
+    return out;
+  }
+  if (Array.isArray(node)) {
+    for (const child of node) walkEntries(child, opts, depth + 1, out);
+    return out;
+  }
+  if (!isRecord(node)) return out;
+
+  let text: string | undefined;
+  for (const key of opts.textKeys) {
+    text = asString(node[key]);
+    if (text) break;
+  }
+  if (text) {
+    let timeRaw: unknown;
+    for (const key of opts.timeKeys) {
+      if (node[key] !== undefined) {
+        timeRaw = node[key];
+        break;
+      }
+    }
+    out.push({ text, timeRaw, record: node });
+    return out;
+  }
+  for (const value of Object.values(node)) walkEntries(value, opts, depth + 1, out);
+  return out;
+}
+
+/** X/Twitter archives wrap JSON as `window.YTD.<name>.part0 = [...]`. */
+export function stripJsAssignmentWrapper(text: string): string {
+  const eq = text.indexOf("=");
+  const trimmed = text.trim();
+  if (trimmed.startsWith("window.") && eq > 0) return trimmed.slice(eq + 1).trim();
+  return text;
+}

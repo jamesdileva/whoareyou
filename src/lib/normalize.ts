@@ -2,11 +2,14 @@ import type { Signal } from "./signals";
 import { signalKey, truncateText } from "./adapters/shared";
 import type { GoogleParseResult } from "./adapters/google";
 import type { MetaParseResult } from "./adapters/meta";
+import type { GenericParseResult } from "./adapters/shared";
 
-/** Full result of a combined worker parse (either source may be null). */
+/** Full result of a combined worker parse (google/meta may be null). */
 export interface CombinedParseResult {
   google: GoogleParseResult | null;
   meta: MetaParseResult | null;
+  /** Phase-2 extra sources keyed by source id (tiktok, x, spotify, …). */
+  extra: Partial<Record<string, GenericParseResult>>;
   merged: MergeResult;
 }
 

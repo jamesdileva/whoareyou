@@ -181,9 +181,10 @@ export default function AnalyzePage({
       <section>
         <h2>Analyze an export</h2>
         <p>
-          Drop <strong>Google Takeout</strong> and/or{" "}
-          <strong>Meta (Facebook/Instagram)</strong> export files — .zip
-          part(s) or the unzipped folder's files. Everything is decompressed
+          Drop <strong>Google Takeout</strong>,{" "}
+          <strong>Meta (Facebook/Instagram)</strong>, TikTok, X, Spotify,
+          Netflix, Amazon, or Apple export files — .zip part(s) or the
+          unzipped folder's files; mix sources freely. Everything is decompressed
           and parsed in a local worker on this device; nothing is uploaded
           or stored. Multi-part archives are supported.
         </p>
@@ -197,6 +198,12 @@ export default function AnalyzePage({
             <option value="auto">Auto-detect (recommended)</option>
             <option value="google_takeout">Google Takeout</option>
             <option value="meta">Meta (Facebook/Instagram)</option>
+            <option value="tiktok">TikTok</option>
+            <option value="x">X (Twitter)</option>
+            <option value="spotify">Spotify</option>
+            <option value="netflix">Netflix</option>
+            <option value="amazon">Amazon</option>
+            <option value="apple">Apple (unzipped)</option>
           </select>
         </label>
       </section>
@@ -308,6 +315,9 @@ export default function AnalyzePage({
             <CoverageSection title="Google" coverage={result.google.coverage} />
           )}
           {result.meta && <CoverageSection title="Meta" coverage={result.meta.coverage} />}
+          {Object.entries(result.extra ?? {}).map(([id, parsed]) =>
+            parsed ? <CoverageSection key={id} title={id} coverage={parsed.coverage} /> : null,
+          )}
 
           <section className="card" aria-label="Signal summary">
             <h3>What we found (summaries, no inference yet)</h3>

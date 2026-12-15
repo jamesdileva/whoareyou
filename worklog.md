@@ -289,6 +289,29 @@ factual: what changed, why, how it was verified.
   encrypted-zip path, browser companion, Python CLI — then the final
   polish/adversarial audit sprint requested by the user.
 
+### 2026-12-14 — Phase 2 Sprint 12: more sources
+- Shared plumbing: timed-entry walker + generic adapter result moved to
+  `adapters/shared.ts`; Meta adapter refactored onto it (19 adapter
+  tests unchanged/green); FileCoverage centralized there.
+- New adapters (`adapters/extra.ts`): TikTok (nested user_data search/
+  video sections, epoch or ISO times), X (window.YTD JS-wrapped tweet/
+  like archives), Spotify (extended + legacy streaming shapes ->
+  media/audio), Netflix (ViewingActivity.csv incl. quoted commas, JSON
+  fallback), Amazon (order records -> e-commerce interactions), Apple
+  skeletal (listening/search JSON+CSV under Apple paths; password-
+  protected zips still need local unzip — see discussion item).
+  Reddit deliberately deferred: HTML-heavy exports + weeks-long waits;
+  wizard card says so honestly.
+- Worker: source registry with per-source markers; CombinedParseResult
+  gains `extra` map; all detected sources merge into one stream.
+  Analyze UI: source select + per-source coverage sections; wizard
+  cards for all new sources (config single source of truth).
+- Verified: typecheck/lint/test (135 passed, +9 source fixtures)/build.
+  Caveat: several provider formats are loosely documented — adapters are
+  tolerant walkers with coverage reporting rather than exact schemas;
+  real-export shape drift will need fixture updates over time.
+- Next: Phase 2 Sprint 13 (deletion guides), then discussion items.
+
 ### YYYY-MM-DD — Title
 - What changed / why:
 - Verified:

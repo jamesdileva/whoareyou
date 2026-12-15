@@ -6,6 +6,15 @@ import {
 } from "../lib/archive";
 import { parseGoogleTakeout } from "../lib/adapters/google";
 import { parseMeta } from "../lib/adapters/meta";
+import {
+  parseAmazon,
+  parseApple,
+  parseNetflix,
+  parseSpotify,
+  parseTikTok,
+  parseX,
+} from "../lib/adapters/extra";
+import type { GenericParseResult } from "../lib/adapters/shared";
 import { mergeSignalStreams, type CombinedParseResult, type NamedStream } from "../lib/normalize";
 
 /**
@@ -21,7 +30,25 @@ import { mergeSignalStreams, type CombinedParseResult, type NamedStream } from "
  *    | {type:"cancelled", id} | {type:"error", id?, message}
  */
 
-export type SourceMode = "auto" | "google_takeout" | "meta";
+export type SourceMode =
+  | "auto"
+  | "google_takeout"
+  | "meta"
+  | "tiktok"
+  | "x"
+  | "spotify"
+  | "netflix"
+  | "amazon"
+  | "apple";
+
+const EXTRA_PARSERS: { id: string; markers: string[]; parse: (e: Record<string, string>) => GenericParseResult }[] = [
+  { id: "tiktok", markers: ["user_data", "tiktok"], parse: parseTikTok },
+  { id: "x", markers: ["tweet.js", "like.js", "ytd.", "twitter"], parse: parseX },
+  { id: "spotify", markers: ["spotify", "streaming"], parse: parseSpotify },
+  { id: "netflix", markers: ["netflix", "viewingactivity"], parse: parseNetflix },
+  { id: "amazon", markers: ["amazon", "order"], parse: parseAmazon },
+  { id: "apple", markers: ["apple"], parse: parseApple },
+];
 
 type WorkerRequest =
   | { type: "ping" }
@@ -120,13 +147,19 @@ async function runParse(id: number, files: File[], sourceMode: SourceMode): Prom
     const looksMeta = META_MARKERS.some((m) => joined.includes(m));
     const runGoogle = sourceMode === "google_takeout" || (sourceMode === "auto" && looksGoogle);
     const runMeta = sourceMode === "meta" || (sourceMode === "auto" && looksMeta);
+    const extra: Partial<Record<string, GenericParseResult>> = {};
+    for (const def of EXTRA_PARSERS) {
+      if (sourceMode === def.id || (sourceMode === "auto" && def.markers.some((m) => joined.includes(m)))) {
+        extra[def.id] = def.parse(entries);
+      }
+    }
 
-    if (!runGoogle && !runMeta) {
+    if (!runGoogle && !runMeta && Object.keys(extra).length === 0) {
       ctx.postMessage({
         type: "error",
         id,
         message:
-          "Couldn't tell whether this is a Google or Meta export. Pick the source explicitly above and try again.",
+          "Couldn't tell which export this is. Pick the source explicitly above and try again.",
       });
       return;
     }
@@ -138,9 +171,12 @@ async function runParse(id: number, files: File[], sourceMode: SourceMode): Prom
     const streams: NamedStream[] = [];
     if (google) streams.push({ source: "google_takeout", signals: google.signals });
     if (meta) streams.push({ source: "meta", signals: meta.signals });
+    for (const [id, parsed] of Object.entries(extra)) {
+      if (parsed) streams.push({ source: id, signals: parsed.signals });
+    }
     const merged = mergeSignalStreams(streams);
 
-    ctx.postMessage({ type: "result", id, result: { google, meta, merged } });
+    ctx.postMessage({ type: "result", id, result: { google, meta, extra, merged } });
   } catch (err) {
     if (err instanceof ArchiveCancelledError) {
       ctx.postMessage({ type: "cancelled", id });

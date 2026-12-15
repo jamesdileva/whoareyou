@@ -8,8 +8,10 @@ import {
   coarsenTime,
   isRecord,
 } from "./shared";
+import type { FileCoverage } from "./shared";
 
 export { classifyDomain };
+export type { FileCoverage };
 
 /**
  * Google Takeout adapter (Sprint 2) — architecture.md §4 contract:
@@ -19,13 +21,6 @@ export { classifyDomain };
  * Design rules: tolerate format drift, coarsen timestamps/places, dedupe,
  * cap per-file signals, and report coverage instead of crashing.
  */
-
-export interface FileCoverage {
-  file: string;
-  entriesParsed: number;
-  signals: number;
-  error?: string;
-}
 
 export interface GoogleParseResult {
   signals: Signal[];
