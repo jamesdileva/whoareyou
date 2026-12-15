@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createParserWorker, pingParserWorker } from "./lib/parserClient";
+import AnalyzePage from "./pages/AnalyzePage";
 import DemoPage from "./pages/DemoPage";
 import WizardPage from "./pages/WizardPage";
 import { deleteAllLocalData } from "./storage/db";
@@ -16,24 +16,10 @@ const PAGES: { id: Page; label: string }[] = [
 export default function App() {
   const [page, setPage] = useState<Page>("wizard");
   const [notice, setNotice] = useState<string | null>(null);
-  const [workerStatus, setWorkerStatus] = useState<string | null>(null);
 
   async function handleDeleteAll() {
     await deleteAllLocalData();
     setNotice("All locally stored Data Mirror data has been deleted.");
-  }
-
-  async function handlePingWorker() {
-    setWorkerStatus("Pinging parser worker…");
-    const worker = createParserWorker();
-    try {
-      const reply = await pingParserWorker(worker);
-      setWorkerStatus(`Parser worker replied: ${reply} (Sprint 0 smoke test ✓)`);
-    } catch (err) {
-      setWorkerStatus(`Worker error: ${err instanceof Error ? err.message : String(err)}`);
-    } finally {
-      worker.terminate();
-    }
   }
 
   return (
@@ -75,23 +61,7 @@ export default function App() {
       <main>
         {page === "wizard" && <WizardPage />}
 
-        {page === "analyze" && (
-          <section>
-            <h2>Analyze an export</h2>
-            <p>
-              Drag-and-drop lands in <strong>Sprint 2</strong> (Google
-              Takeout) and <strong>Sprint 3</strong> (Meta). Archives will be
-              streamed through a local worker — the file itself never leaves
-              this device and is never stored by default.
-            </p>
-            <p>
-              <button type="button" onClick={handlePingWorker}>
-                Test parser worker (Sprint 0)
-              </button>
-            </p>
-            {workerStatus !== null && <p role="status">{workerStatus}</p>}
-          </section>
-        )}
+        {page === "analyze" && <AnalyzePage />}
 
         {page === "report" && (
           <section>

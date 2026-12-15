@@ -35,12 +35,12 @@ no real user data anywhere in the repo, docs/worklog updated, privacy rules
 ## Sprint 2 — Google Takeout parser (M)
 *Goal: first real end-to-end (parse → normalized signals → coverage report).*
 
-- [ ] Adapter per architecture.md §4: `MyActivity`, search/watch history, Chrome, location (coarse)
-- [ ] Streaming unzip in worker; progress + cancel; 2 GB split parts supported
-- [ ] Synthetic golden fixtures + drift-tolerance tests
-- [ ] Coverage report UI ("we found X signals, 2019–2026; history before 2022 missing")
+- [x] Adapter per architecture.md §4: `MyActivity`, search/watch history, Chrome, location (coarse ~1° grid)
+- [x] Streaming unzip in worker; progress + cancel; 2 GB split parts supported (each part streamed entry-by-entry via fflate `Unzip` + `UnzipInflate`/`UnzipPassThrough`; zip-slip/allowlist/caps guards)
+- [x] Synthetic golden fixtures + drift-tolerance tests (corrupt JSON, missing files, wrapped-object shapes, zip roundtrip)
+- [x] Coverage report UI ("we found X signals, 2019–2026; history before 2022 missing")
 
-**Accept:** fixture Takeout (multi-GB-shaped, generated) parses without jank; malformed/missing files degrade gracefully.
+**Accept:** ✅ met 2026-12-14 — generated synthetic Takeout zip parses extractor→adapter in tests (12 new tests, 34 total); malformed/missing files degrade to coverage notes. Known limit: the part archive is buffered via `File.arrayBuffer()` and a single huge JSON entry is accumulated before `JSON.parse` — incremental JSON streaming is future work (Sprint 7 perf pass).
 
 ## Sprint 3 — Meta parser + normalization hardening (M)
 *Goal: second source + the canonical signal stream is stable.*

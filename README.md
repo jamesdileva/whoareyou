@@ -4,10 +4,10 @@
 
 Data Mirror (working title, from `roughdraft.md`) takes archives you already have a legal right to download — Google Takeout, Meta / Facebook / Instagram, TikTok, and more — parses them **entirely on your machine**, and produces a transparent report: inferred demographics, psychographics, in-market intent (IAB segments), and the surprising or wrong inferences made about you. A later phase cross-checks this against official broker/screening records (LexisNexis, credit reports) to flag discrepancies.
 
-> Status: **Sprint 1 complete** — Acquisition Wizard (Google + Meta cards,
-> locally-persisted progress), export validator, and Demo Mode (3 seeded
-> synthetic personas through the signal pipeline) are live in the shell.
-> Sprint 2 (Google Takeout parser) is next.
+> Status: **Sprint 2 complete** — Google Takeout parser live: drop the
+> .zip part(s) on the Analyze tab and get a coverage report + signal
+> summary, parsed by a local worker (streaming unzip, progress, cancel).
+> Sprint 3 (Meta parser) is next.
 > Privacy is the product: raw exports are never uploaded. See [privacy-security.md](privacy-security.md).
 
 ## Running locally

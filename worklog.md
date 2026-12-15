@@ -59,6 +59,25 @@ factual: what changed, why, how it was verified.
   404'd unauthenticated); preview smoke test 200, 0 external refs.
 - Next: Sprint 2 (Google Takeout parser, streaming worker).
 
+### 2026-12-14 — Sprint 2: Google Takeout parser
+- Verified fflate streaming API empirically first: `UnzipPassThrough` alone
+  fails on deflate (type 8); `UnzipInflate` + `UnzipPassThrough` streams
+  entries correctly with synchronous final callbacks.
+- Implemented: `src/lib/archive.ts` (streaming unzip, text allowlist,
+  zip-slip guard, 100k-entry / 64 MB-per-entry caps, cancel), pure Google
+  adapter `src/lib/adapters/google.ts` (MyActivity/Search/Watch/Chrome/
+  Location → canonical signals; UTC month+hour coarsening; ~1° location
+  grid; dedupe; 20k/file caps; drift-tolerant shapes), worker
+  parse-google protocol with progress + cancel (+ terminate backstop),
+  Analyze page with drop zone, Cancel button, coverage report and signal
+  summary.
+- Verified: typecheck/lint/test (34 tests, +12 incl. generated-zip
+  roundtrip, corrupt/missing-file degradation)/build pass; preview smoke
+  test 200 for root and worker asset (`parse-google` present).
+- Known limits: part buffered via arrayBuffer(); giant entries accumulated
+  before JSON.parse (incremental streaming deferred to Sprint 7).
+- Next: Sprint 3 (Meta parser + normalization hardening).
+
 <!-- Template for future entries:
 
 ### YYYY-MM-DD — Title
