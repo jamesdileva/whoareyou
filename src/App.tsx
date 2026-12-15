@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AnalyzePage from "./pages/AnalyzePage";
 import DemoPage from "./pages/DemoPage";
 import BrokerPage from "./pages/BrokerPage";
 import ReportPage from "./pages/ReportPage";
 import WizardPage from "./pages/WizardPage";
 import type { ReportData } from "./lib/report/export";
+import { saveSnapshot } from "./lib/snapshots";
 import { applyTheme, THEME_STORAGE_KEY, type Theme } from "./lib/theme";
 import { deleteAllLocalData, lsSet } from "./storage/db";
 
@@ -22,6 +23,11 @@ export default function App() {
   const [page, setPage] = useState<Page>("wizard");
   const [notice, setNotice] = useState<string | null>(null);
   const [report, setReport] = useState<ReportData | null>(null);
+
+  // Timeline (Phase 2): persist each distinct report as a local snapshot.
+  useEffect(() => {
+    if (report) void saveSnapshot(report).catch(() => undefined);
+  }, [report]);
   const [theme, setTheme] = useState<Theme>(
     () => (document.documentElement.dataset.theme === "light" ? "light" : "dark"),
   );

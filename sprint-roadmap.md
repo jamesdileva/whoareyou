@@ -99,7 +99,7 @@ no real user data anywhere in the repo, docs/worklog updated, privacy rules
 |---|---|---|
 | ✅ **Broker-PDF cross-check** (draft §2) — *done Phase 2 Sprint 8*: local pdf.js extraction, heuristic record parser, résumé date/title + behavior-vs-paper findings, dispute links. Scanned-PDF OCR not included | Highest "wow" — official record vs. lived reality | L |
 | ✅ **Opt-out assistant** — *done Phase 2 Sprint 9*: 12 targets (platforms + brokers + people-search), profile-relevance ranking, persisted checklist on Report tab. Link audit: most 200; several 403 bot-walls; Acxiom/LexisNexis deep paths failed live checks → root URLs | Turns insight into action; strong retention | M |
-| Timeline snapshots: compare mirrors over time ("how you've changed") | Re-run diff in Sprint 5 is the seed | M |
+| ✅ Timeline snapshots — *done Phase 2 Sprint 11*: local IndexedDB snapshots (fingerprint-deduped, auto-saved), from/to comparison via `diffProfiles`, claims-over-time table, per-snapshot delete | Compare mirrors over time ("how you've changed") | M |
 | More sources: TikTok, X, Spotify, Netflix, Amazon, Apple, Reddit | Coverage = accuracy; wizard cards mostly exist in data-acquisition.md | S–M each |
 | In-app **deletion guides**: deep links to pause/delete ad personalization (Google Ad Settings, Meta Ad Preferences…) | The mirror shows the profile; this lets users change it | S |
 | Encrypted-zip wizard path (Apple) + password-in-memory only | Unblocks Apple source | S |

@@ -274,6 +274,21 @@ factual: what changed, why, how it was verified.
 - Verified: typecheck/lint/test (121 passed)/build pass; exe rebuilt
   and re-verified rendering via CDP (exit 0).
 
+### 2026-12-14 — Phase 2 Sprint 11: timeline snapshots
+- `src/lib/snapshots.ts`: IndexedDB-backed report snapshots (index +
+  records), deduped by claim-fingerprint (re-runs don't spam), tolerant
+  of corrupt index/records; save/list/delete with injectable store.
+- App auto-saves each distinct report (inference or demo preview);
+  Report tab gains Timeline section: from/to selectors, `diffProfiles`
+  diff lines, claims-over-time table (union of claim paths × snapshots),
+  per-snapshot delete. Hooks placed before the empty-state guard.
+- Verified: typecheck/lint/test (126 passed, +5 snapshot tests)/build
+  pass. Caught+fixed one wrong import source (diffProfiles lives in
+  pipeline.ts, not schema.ts) at typecheck.
+- Next backlog items in order: more sources, deletion guides, Apple
+  encrypted-zip path, browser companion, Python CLI — then the final
+  polish/adversarial audit sprint requested by the user.
+
 ### YYYY-MM-DD — Title
 - What changed / why:
 - Verified:

@@ -4,8 +4,15 @@ import {
   shareCardSvg,
   type ReportData,
 } from "../lib/report/export";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Claim, PersonaProfile } from "../lib/inference/schema";
+import { flattenClaims } from "../lib/inference/schema";
+import { diffProfiles } from "../lib/inference/pipeline";
+import {
+  deleteSnapshot,
+  listSnapshots,
+  type ReportSnapshot,
+} from "../lib/snapshots";
 import { buildOptOutPlan, parseDone, serializeDone } from "../lib/optoutPlan";
 import { lsGet, lsSet } from "../storage/db";
 import ProfileView from "./ProfileView";
@@ -61,6 +68,50 @@ export default function ReportPage({
 }) {
   const [doneIds, setDoneIds] = useState<Set<string>>(() => parseDone(lsGet("optouts:done")));
   const optOutPlan = useMemo(() => buildOptOutPlan(report?.profile ?? null), [report]);
+
+  // Timeline snapshots (Phase 2): loaded locally; auto-saved by App on each new report.
+  const [snapshots, setSnapshots] = useState<ReportSnapshot[]>([]);
+  const [fromId, setFromId] = useState<string | null>(null);
+  const [toId, setToId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void listSnapshots().then((loaded) => {
+      if (alive) setSnapshots(loaded);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [report]);
+
+  useEffect(() => {
+    if (snapshots.length >= 2) {
+      setFromId((prev) => prev ?? snapshots[0].id);
+      setToId((prev) => prev ?? snapshots[snapshots.length - 1].id);
+    }
+  }, [snapshots]);
+
+  const fromSnap = snapshots.find((s) => s.id === fromId) ?? snapshots[0];
+  const toSnap = snapshots.find((s) => s.id === toId) ?? snapshots[snapshots.length - 1];
+  const timelineDiff = useMemo(
+    () =>
+      fromSnap && toSnap && fromSnap.id !== toSnap.id
+        ? diffProfiles(fromSnap.profile, toSnap.profile)
+        : [],
+    [fromSnap, toSnap],
+  );
+  const claimPaths = useMemo(() => {
+    const paths = new Set<string>();
+    for (const s of snapshots) for (const key of flattenClaims(s.profile).keys()) paths.add(key);
+    return [...paths].sort();
+  }, [snapshots]);
+
+  async function handleDeleteSnapshot(id: string) {
+    await deleteSnapshot(id);
+    setSnapshots(await listSnapshots());
+    if (fromId === id) setFromId(null);
+    if (toId === id) setToId(null);
+  }
 
   function toggleDone(id: string) {
     setDoneIds((prev) => {
@@ -196,6 +247,93 @@ export default function ReportPage({
       <section className="card" aria-label="Full report detail">
         <h3>Full report (every claim with evidence)</h3>
         <ProfileView profile={profile} />
+      </section>
+
+      <section className="card" aria-label="Timeline">
+        <h3>Timeline — how you've changed</h3>
+        {snapshots.length < 2 ? (
+          <p className="muted">
+            Snapshots save automatically (locally) each time a new distinct
+            report is generated. Run inference on another export — or a
+            different Demo Mode variation — and the comparison will appear
+            here. ({snapshots.length} snapshot{snapshots.length === 1 ? "" : "s"} so far.)
+          </p>
+        ) : (
+          <>
+            <p>
+              <label>
+                From:{" "}
+                <select value={fromSnap.id} onChange={(e) => setFromId(e.target.value)}>
+                  {snapshots.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.createdAt.slice(0, 10)} — {s.sourceLabel}
+                    </option>
+                  ))}
+                </select>
+              </label>{" "}
+              <label>
+                To:{" "}
+                <select value={toSnap.id} onChange={(e) => setToId(e.target.value)}>
+                  {snapshots.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.createdAt.slice(0, 10)} — {s.sourceLabel}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </p>
+            {timelineDiff.length === 0 ? (
+              <p role="status">No differences in tracked claims between these snapshots.</p>
+            ) : (
+              <ul>
+                {timelineDiff.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            )}
+            <div style={{ overflowX: "auto" }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th style={{ textAlign: "left", paddingRight: "1rem" }}>Claim</th>
+                    {snapshots.map((s) => (
+                      <th key={s.id} style={{ textAlign: "left", paddingRight: "1rem" }}>
+                        {s.createdAt.slice(0, 10)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {claimPaths.map((path) => (
+                    <tr key={path}>
+                      <td style={{ paddingRight: "1rem" }}>{path}</td>
+                      {snapshots.map((s) => (
+                        <td key={s.id} style={{ paddingRight: "1rem" }}>
+                          {flattenClaims(s.profile).get(path) ?? "—"}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <h4>Snapshots</h4>
+            <ul>
+              {snapshots.map((s) => (
+                <li key={s.id}>
+                  {s.createdAt.slice(0, 10)} — {s.sourceLabel}{" "}
+                  <button
+                    type="button"
+                    className="quiet"
+                    onClick={() => void handleDeleteSnapshot(s.id)}
+                  >
+                    delete
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </section>
 
       <section className="card" aria-label="Opt-out checklist">

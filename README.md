@@ -8,7 +8,8 @@ Data Mirror (working title, from `roughdraft.md`) takes archives you already hav
 > wizard, Google + Meta parsers, privacy gate, evidence-linked local/cloud
 > inference, dark dashboard with exports, hardened/eval-tested build
 > (53/54 traits, 0 vulnerabilities), plus the Official Records tab
-> (local broker-PDF cross-check), opt-out assistant, and a Windows
+> (local broker-PDF cross-check), opt-out assistant, timeline snapshots,
+> and a Windows
 > `.exe` (win-unpack) desktop build. Remaining phase-2 backlog in
 > sprint-roadmap.md.
 > Privacy is the product: raw exports are never uploaded. See [privacy-security.md](privacy-security.md).
