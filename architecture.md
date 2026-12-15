@@ -127,7 +127,14 @@ Rules:
   ranges were actually present) so the report can say "based on 3 sources,
   2021–2026" — and warn when based on almost nothing.
 
-## 6. Module C — Sanitization & token budget (the privacy gate)
+## 6. Module C — Sanitization & token budget (the privacy gate) ✅ Sprint 4
+
+Implemented in `src/lib/scrub.ts` + `src/lib/gate.ts` + PrivacyGatePanel:
+hardened PII scrubber with per-type counts, domain chunking (16k tokens /
+400 items per block, 2k/domain cap), token+cost estimator, deterministic
+payload fingerprint, and `assertGatePassed()` — Sprint 5's sender must
+call it with the fingerprint confirmed in the Payload Preview. No send
+path exists before Sprint 5.
 
 Nothing reaches an LLM until it passes this module:
 

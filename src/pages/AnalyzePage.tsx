@@ -8,6 +8,7 @@ import {
   type SourceMode,
 } from "../lib/parserClient";
 import type { CombinedParseResult } from "../lib/normalize";
+import PrivacyGatePanel from "./PrivacyGatePanel";
 import { summarizeSignals } from "../lib/demo/stats";
 import type { FileCoverage } from "../lib/adapters/google";
 
@@ -295,6 +296,8 @@ export default function AnalyzePage() {
               5 via the Sprint 4 privacy gate — nothing has been sent anywhere.
             </p>
           </section>
+
+          {viewSignals && <PrivacyGatePanel signals={viewSignals} />}
         </>
       )}
     </>

@@ -54,12 +54,12 @@ no real user data anywhere in the repo, docs/worklog updated, privacy rules
 ## Sprint 4 — Sanitization & token budget 🔒 (M)
 *Goal: the privacy gate. Nothing leaves the device before this exists.*
 
-- [ ] PII scrubber (names/emails/phones/addresses/IDs) with fixture tests proving nothing seeded leaks 🔒
-- [ ] **Payload Preview** screen: exact outbound summaries, diff-able, required confirm for cloud mode 🔒
-- [ ] Token/cost estimator + domain chunking (8k–32k blocks, caps)
-- [ ] Inference-mode picker: Local-only (Ollama detect) vs Hybrid BYOK (ZDR endpoints only)
+- [x] PII scrubber (names/emails/phones/addresses/IDs) with fixture tests proving nothing seeded leaks 🔒 — hardened: email, URL query, SSN, card, street address, IP, ISO-date coarsening, contextual names, phone, long tokens; per-type redaction counts
+- [x] **Payload Preview** screen: exact outbound summaries, diff-able, required confirm for cloud mode 🔒 — exact block text + payload fingerprint; confirmation voids on any new payload
+- [x] Token/cost estimator + domain chunking (8k–32k blocks, caps) — default 16k tokens/block, 400 items/block, 2k/domain with reported truncation
+- [x] Inference-mode picker: Local-only (Ollama detect) vs Hybrid BYOK (ZDR endpoints only) — key held in memory only
 
-**Accept:** redaction test suite green; cloud send is *impossible* without passing preview; local mode makes zero external requests.
+**Accept:** ✅ met 2026-12-14 — redaction suite green (11 scrub + 10 gate tests; seeded PII asserted absent from every block); send is *structurally impossible* without preview: Sprint 5's sender must call `assertGatePassed(payload, confirmedId)` matching the previewed fingerprint, and Sprint 4 ships no sender at all; local mode makes zero external requests beyond the user's own Ollama on localhost (CSP-enforced). Known scrubber limits documented in `scrub.ts` (context-free names, non-US formats) — Sprint 7 eval will measure.
 
 ## Sprint 5 — Inference pipeline (M/L)
 *Goal: evidence-linked persona from sanitized summaries.*

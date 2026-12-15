@@ -103,6 +103,29 @@ factual: what changed, why, how it was verified.
 - Next: Sprint 4 (sanitization gate 🔒: PII scrubber, Payload Preview,
   token/cost estimator). Meta text remains local-only until that gate.
 
+### 2026-12-14 — Sprint 4: sanitization & token budget 🔒
+- Hardened `src/lib/scrub.ts`: email, URL query stripping, SSN, card
+  (15–16 digit, phone-safe), street address, IPv4, ISO-date → YYYY-MM,
+  contextual names (titled / "my name is"), phone, long-token redaction;
+  `scrubWithReport` returns per-type counts. Known limits documented in
+  the file header (context-free names, non-US formats).
+- Gate (`src/lib/gate.ts`): signals → sanitized domain-grouped blocks
+  (default 16k tokens / 400 items per block, 2k items/domain cap with
+  reported truncation), ~4 chars/token estimator + $-per-1M cost helper,
+  deterministic payload fingerprint, and `assertGatePassed()` — the
+  structural requirement Sprint 5's sender must satisfy. No send path
+  exists in Sprint 4.
+- Ollama detection (`src/lib/ollama.ts`): read-only localhost probe with
+  timeout; mocked-fetch tests for up/down/HTTP-error.
+- UI: Payload Preview panel in Analyze flow (exact block text, redaction
+  summary, token/cost estimate with editable illustrative rate, local/
+  cloud mode picker, memory-only API key field). Send button disabled
+  until preview confirmed (+ key for cloud); confirmation resets whenever
+  the payload changes; clicking it in Sprint 4 sends nothing (Sprint 5).
+- Verified: typecheck/lint/test (68 tests, +21)/build pass; preview smoke
+  200. Caught+fixed one TS nullability and one lint prefer-const en route.
+- Next: Sprint 5 (inference pipeline) consuming this gate.
+
 ### YYYY-MM-DD — Title
 - What changed / why:
 - Verified:
