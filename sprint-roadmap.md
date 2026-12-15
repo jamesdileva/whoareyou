@@ -1,0 +1,122 @@
+# Sprint Roadmap — Data Mirror
+
+Solo/small-team plan. Sprints are **milestones with demoable outcomes**, not
+calendar promises — durations are t-shirt sizes (S/M/L) for a focused
+builder. Reorder freely, but don't skip the privacy gates (marked 🔒).
+
+**Global definition of done** (every sprint): works with synthetic fixtures,
+no real user data anywhere in the repo, docs/worklog updated, privacy rules
+([privacy-security.md](privacy-security.md)) still true.
+
+---
+
+## Sprint 0 — Foundations (S)
+*Goal: a repo and app shell that can't accidentally leak data.*
+
+- [x] Confirm stack (see architecture.md §2/§10): TS + React + Vite or record alternative in worklog — **confirmed 2026-12-14 (D7)**
+- [x] `.gitignore` already present (real exports blocked) — verify + add fixture-safety note
+- [x] App shell: routing (Wizard / Analyze / Report / Demo), strict CSP, **zero analytics**
+- [x] Worker scaffold for parsing; IndexedDB wrapper with "delete everything"
+- [x] CI: lint + tests + fixture redaction test stub 🔒 (`npm run typecheck/lint/test/build`; no hosted CI wired yet)
+
+**Accept:** ✅ met 2026-12-14 — app runs locally (`npm run dev`); preview smoke test confirmed strict prod CSP header and zero external refs in the built page. Worker ping smoke test lives on the Analyze tab.
+
+## Sprint 1 — Data acquisition + Demo Mode (M) ⭐ the differentiator
+*Goal: solve "getting the data" and time-to-first-value.*
+
+- [ ] **Acquisition Wizard** per [data-acquisition.md](data-acquisition.md) §4: Google + Meta cards (deep links, tick-box checklists, wait ranges, request states persisted locally)
+- [ ] **Export validator**: JSON-vs-HTML detection, split-part completeness, expected-file inventory, empty-history explainer
+- [ ] **Demo Mode**: synthetic persona datasets (2–3 archetypes, generated not hand-copied) flowing through the *real* pipeline with a clear "DEMO DATA" banner 🔒
+- [ ] "While you wait" help panel + FAQ (no passwords, ever)
+- [ ] Link-rot check task for provider URLs (config in one file)
+
+**Accept:** a new user sees a full demo report in <1 min with zero uploads; wizard states survive a page reload; an HTML-format Meta zip gets the "re-request as JSON" guidance.
+
+## Sprint 2 — Google Takeout parser (M)
+*Goal: first real end-to-end (parse → normalized signals → coverage report).*
+
+- [ ] Adapter per architecture.md §4: `MyActivity`, search/watch history, Chrome, location (coarse)
+- [ ] Streaming unzip in worker; progress + cancel; 2 GB split parts supported
+- [ ] Synthetic golden fixtures + drift-tolerance tests
+- [ ] Coverage report UI ("we found X signals, 2019–2026; history before 2022 missing")
+
+**Accept:** fixture Takeout (multi-GB-shaped, generated) parses without jank; malformed/missing files degrade gracefully.
+
+## Sprint 3 — Meta parser + normalization hardening (M)
+*Goal: second source + the canonical signal stream is stable.*
+
+- [ ] Meta adapter: ads/interests, about-you, interactions, searches, videos
+- [ ] Normalize both sources to the §5 signal schema; dedupe/filter rules; domain categorization
+- [ ] Cross-source identity merge ("same person?" sanity heuristics, user-correctable)
+
+**Accept:** combined Google+Meta fixture yields one coherent stream; ad-interest files (the literal "what they think you are" list) surface in UI.
+
+## Sprint 4 — Sanitization & token budget 🔒 (M)
+*Goal: the privacy gate. Nothing leaves the device before this exists.*
+
+- [ ] PII scrubber (names/emails/phones/addresses/IDs) with fixture tests proving nothing seeded leaks 🔒
+- [ ] **Payload Preview** screen: exact outbound summaries, diff-able, required confirm for cloud mode 🔒
+- [ ] Token/cost estimator + domain chunking (8k–32k blocks, caps)
+- [ ] Inference-mode picker: Local-only (Ollama detect) vs Hybrid BYOK (ZDR endpoints only)
+
+**Accept:** redaction test suite green; cloud send is *impossible* without passing preview; local mode makes zero external requests.
+
+## Sprint 5 — Inference pipeline (M/L)
+*Goal: evidence-linked persona from sanitized summaries.*
+
+- [ ] 3-stage pipeline (domain → cross-domain → ad-broker/IAB) per architecture.md §7, prompts versioned in one place
+- [ ] Structured JSON output + schema validation + retry/repair on invalid output
+- [ ] Evidence-linked claims; confidence; inferred-vs-stated labelling
+- [ ] Cache by dataset hash; re-run diff stub (seeds the phase-2 timeline)
+
+**Accept:** demo personas produce plausible, evidence-cited reports; unsupported claims are visibly flagged/dropped.
+
+## Sprint 6 — Dashboard, report & export (M)
+*Goal: the "mirror" moment, shareable.*
+
+- [ ] Dashboard: tier banner, demographic gauges, psychographics, IAB segment tags, anomalies (draft §5 layout as seed)
+- [ ] Every claim expandable to its evidence; provenance footer (sources, coverage, model, prompt version)
+- [ ] Export: Markdown/PDF report + redacted **share card** (image) safe to post publicly
+- [ ] Print stylesheet; mobile-responsive pass
+
+**Accept:** exported report reads standalone; share card contains no identifiers.
+
+## Sprint 7 — Hardening & evaluation (M)
+*Goal: trust it with real data.*
+
+- [ ] Evaluation harness: synthetic ground-truth personas → inferred-vs-actual precision/recall; tune prompts/chunking 🔒
+- [ ] Perf pass on large fixtures; memory caps; error recovery mid-parse
+- [ ] Security pass: zip-slip, malicious names, CSP review, dependency audit
+- [ ] Accessibility pass (keyboard, contrast, screen-reader labels); README screenshots
+
+**Accept:** eval results recorded in worklog; a deliberately nasty zip fails safe.
+
+---
+
+## Phase 2 — backlog (value-ordered, not yet specced)
+
+| Idea | Why it's valuable | Effort |
+|---|---|---|
+| **Broker-PDF cross-check** (draft §2): LexisNexis/credit PDFs vs. behavioral profile, discrepancy + dispute links | Highest "wow" — official record vs. lived reality | L |
+| **Opt-out assistant**: from findings, generate per-broker opt-out checklist + links (DeleteMe-style, DIY) | Turns insight into action; strong retention | M |
+| Timeline snapshots: compare mirrors over time ("how you've changed") | Re-run diff in Sprint 5 is the seed | M |
+| More sources: TikTok, X, Spotify, Netflix, Amazon, Apple, Reddit | Coverage = accuracy; wizard cards mostly exist in data-acquisition.md | S–M each |
+| In-app **deletion guides**: deep links to pause/delete ad personalization (Google Ad Settings, Meta Ad Preferences…) | The mirror shows the profile; this lets users change it | S |
+| Encrypted-zip wizard path (Apple) + password-in-memory only | Unblocks Apple source | S |
+| Desktop (Tauri) + optional bundled local model | True air-gapped mode for non-technical users | L |
+| Browser companion for guided opt-outs | Nice-to-have; strict no-credential/no-auto-submit rules apply | M |
+| CLI variant (Python) for power users | Reuses adapters' logic conceptually | M |
+
+**Deliberately rejected:** server accounts, raw-upload cloud parsing,
+credential handling, automated export requests, ads/analytics. (See
+data-acquisition.md §2 and privacy-security.md.)
+
+## Ideas not in the draft that shaped this roadmap
+
+1. **Demo Mode** — waiting days for Takeout is the #1 drop-off risk.
+2. **Export validator** — "wrong format / missing part" is the #1 support issue.
+3. **Payload Preview + cost estimator** — trust is the product.
+4. **Evidence-linked structured output** — free-form LLM profiles hallucinate demographics.
+5. **"Inferred vs. stated" labelling** — platforms mix both; conflating them misleads.
+6. **Opt-out/deletion actions** — a mirror you can't act on is a novelty.
+7. **Eval harness with ground truth** — without it, prompt tuning is astrology.

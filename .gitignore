@@ -1,0 +1,26 @@
+# NEVER commit real user exports — they contain full life histories.
+# Test fixtures must be synthetic (see privacy-security.md).
+/data/
+/exports/
+*.zip
+*.tgz
+*.tar.gz
+
+# Secrets / local config
+.env
+.env.*
+*.key
+*.pem
+
+# Build / deps (created in Sprint 0)
+node_modules/
+dist/
+build/
+.next/
+coverage/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

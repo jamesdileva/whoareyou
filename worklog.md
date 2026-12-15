@@ -1,0 +1,51 @@
+# Worklog — Data Mirror
+
+Chronological record of progress and decisions. Agents/contributors: append
+an entry per meaningful change (see AGENTS.md). Keep entries short and
+factual: what changed, why, how it was verified.
+
+## Decision log
+
+| # | Date | Decision | Rationale |
+|---|---|---|---|
+| D1 | 2026-12-14 | Treat `roughdraft.md` as historical source; new doc set (README, architecture, sprint-roadmap, data-acquisition, privacy-security, AGENTS) is canonical | Working from one sprawling draft risks drift; docs supersede it explicitly |
+| D2 | 2026-12-14 | Web-first local parsing (TS/React/Vite + workers) as recommended MVP; Python CLI deferred to phase 2 | Zero-install, browser sandbox satisfies "zero server upload" trivially; revisit in Sprint 0 |
+| D3 | 2026-12-14 | No automated export requests / credential handling. Acquisition = wizard + validator + demo mode | Impossible/safe-to-automate: MFA, CAPTCHAs, ToS, async provider prep (data-acquisition.md §2) |
+| D4 | 2026-12-14 | Demo Mode with synthetic personas is Sprint 1, before real parsers | Real exports take hours–weeks; without demo, first value is days away |
+| D5 | 2026-12-14 | Broker-PDF cross-check (draft §2) deferred to phase 2; MVP = behavioral sources only | Scope control; PDF parsing is its own risky project |
+| D6 | 2026-12-14 | Cloud inference gated behind sanitization + Payload Preview (Sprint 4) before any LLM integration | Privacy promise must be structural, not a promise (privacy-security.md) |
+| D7 | 2026-12-14 | Stack confirmed: TS + React 19 + Vite 6, ESLint 9, Vitest 3; CSP served as response header (strict in preview/prod, relaxed only for dev HMR) | architecture.md §2 recommendation accepted; header CSP avoids dev/prod divergence |
+
+## Entries
+
+### 2026-12-14 — Documentation suite created
+- Created README.md, architecture.md, sprint-roadmap.md, data-acquisition.md,
+  privacy-security.md, AGENTS.md, worklog.md, and .gitignore (blocks real
+  exports/secrets).
+- Incorporated draft ideas (3-stage inference, IAB taxonomy, broker cross-check
+  as phase 2) and added: Acquisition Wizard + validator, Demo Mode,
+  evidence-linked structured output, payload preview/token budget, opt-out
+  actions, evaluation harness.
+- Verified: internal doc links consistent; `roughdraft.md` untouched.
+- Next: Sprint 0 (confirm stack D2, scaffold app shell).
+
+### 2026-12-14 — Sprint 0 scaffold complete
+- Created Vite/React/TS app shell: 4-tab shell (Wizard/Analyze/Report/Demo
+  placeholders with sprint notes), parser-worker scaffold with ping smoke
+  test (Analyze tab), IndexedDB kv wrapper + "Delete my data" (wipes IDB +
+  namespaced localStorage), strict header CSP (`vite.config.ts`), zero
+  analytics/third-party requests, redaction stub (`src/lib/scrub.ts`) with
+  tests proving seeded fictional PII is stripped.
+- Verified: `npm run typecheck`, `npm run lint`, `npm test` (5 tests),
+  `npm run build` all pass; `vite preview` smoke test returned 200 with the
+  strict production CSP and 0 external URLs in the served HTML.
+- Note: no hosted CI yet — scripts are the gate until a remote is chosen.
+- Next: Sprint 1 (Acquisition Wizard + Demo Mode).
+
+<!-- Template for future entries:
+
+### YYYY-MM-DD — Title
+- What changed / why:
+- Verified:
+- Next:
+-->

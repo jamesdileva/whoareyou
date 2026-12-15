@@ -1,0 +1,100 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f6f7f9;
+  color: #14213d;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #0e1626;
+    color: #e8ecf3;
+  }
+}
+
+.app {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.tagline {
+  margin: 0.25rem 0 0;
+  max-width: 32rem;
+}
+
+.privacy-banner {
+  background: #e8f5e9;
+  border: 1px solid #2e7d32;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .privacy-banner {
+    background: #12351a;
+  }
+}
+
+.page-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.nav-button,
+button {
+  font: inherit;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.5rem;
+  border: 1px solid #14213d;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.nav-button.active {
+  background: #14213d;
+  color: #fff;
+}
+
+button.danger {
+  border-color: #b3261e;
+  color: #b3261e;
+  white-space: nowrap;
+}
+
+.notice {
+  background: #fff8e1;
+  border: 1px solid #f9a825;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+
+.app-footer {
+  margin-top: 3rem;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
