@@ -35,7 +35,7 @@ const URL_RE = /https?:\/\/[^\s<>"')]+/g;
 const SSN_RE = /\b\d{3}-\d{2}-\d{4}\b/g;
 const CARD_RE = /\b(?:\d[ -]?){13,18}\d\b/g;
 const IPV4_RE = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
-const ADDRESS_RE =
+export const ADDRESS_RE =
   /\b\d{1,6}\s+[A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+){0,3}\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct|Place|Pl|Way|Terrace|Ter|Highway|Hwy|Parkway|Pkwy|Circle|Cir|Trail|Trl)\b\.?/g;
 const ISO_DATE_RE = /\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?\b/g;
 const TITLED_NAME_RE = /\b(Mr\.|Mrs\.|Ms\.|Dr\.)\s+[A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)?/g;

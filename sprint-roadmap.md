@@ -97,7 +97,7 @@ no real user data anywhere in the repo, docs/worklog updated, privacy rules
 
 | Idea | Why it's valuable | Effort |
 |---|---|---|
-| **Broker-PDF cross-check** (draft §2): LexisNexis/credit PDFs vs. behavioral profile, discrepancy + dispute links | Highest "wow" — official record vs. lived reality | L |
+| ✅ **Broker-PDF cross-check** (draft §2) — *done Phase 2 Sprint 8*: local pdf.js extraction, heuristic record parser, résumé date/title + behavior-vs-paper findings, dispute links. Scanned-PDF OCR not included | Highest "wow" — official record vs. lived reality | L |
 | **Opt-out assistant**: from findings, generate per-broker opt-out checklist + links (DeleteMe-style, DIY) | Turns insight into action; strong retention | M |
 | Timeline snapshots: compare mirrors over time ("how you've changed") | Re-run diff in Sprint 5 is the seed | M |
 | More sources: TikTok, X, Spotify, Netflix, Amazon, Apple, Reddit | Coverage = accuracy; wizard cards mostly exist in data-acquisition.md | S–M each |

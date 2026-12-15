@@ -197,6 +197,24 @@ factual: what changed, why, how it was verified.
 - MVP sprints complete (0–7). Next: phase 2 backlog (broker PDF
   cross-check, opt-out assistant, timeline, more sources) — pick by value.
 
+### 2026-12-14 — Phase 2 Sprint 8: broker-PDF cross-check
+- New "Official records" tab: drop LexisNexis/credit/broker PDFs →
+  pdf.js (dynamic import, code-split ~500 kB chunk + 1.3 MB worker asset)
+  extracts text locally; heuristic parser pulls employment snippets,
+  inquiries, flags (with negation guard — "No eviction records found"
+  doesn't flag), possible names, address signals, normalized dates.
+- Cross-check vs optional résumé text (date overlaps, title tokens with
+  neighbor-line handling) and vs inferred occupation (paper-vs-activity
+  gap); findings carry evidence + official dispute links
+  (`src/config/disputes.ts`). Deterministic only, no LLM, nothing sent.
+  LexisNexis deep link verified 404 live → switched to root URL.
+- Verified: typecheck/lint/test (116 passed, +9)/build pass; one false
+  positive (résumé title line above date line) found by tests and fixed
+  via neighbor-line token collection. Limits: scanned PDFs need OCR
+  (detected + messaged, not yet supported); heuristic extraction is
+  best-effort across broker formats.
+- Next: Phase 2 Sprint 9 (opt-out assistant), then packaging (.exe).
+
 ### YYYY-MM-DD — Title
 - What changed / why:
 - Verified:

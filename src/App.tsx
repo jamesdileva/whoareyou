@@ -1,18 +1,20 @@
 import { useState } from "react";
 import AnalyzePage from "./pages/AnalyzePage";
 import DemoPage from "./pages/DemoPage";
+import BrokerPage from "./pages/BrokerPage";
 import ReportPage from "./pages/ReportPage";
 import WizardPage from "./pages/WizardPage";
 import type { ReportData } from "./lib/report/export";
 import { applyTheme, THEME_STORAGE_KEY, type Theme } from "./lib/theme";
 import { deleteAllLocalData, lsSet } from "./storage/db";
 
-type Page = "wizard" | "analyze" | "report" | "demo";
+type Page = "wizard" | "analyze" | "report" | "records" | "demo";
 
 const PAGES: { id: Page; label: string }[] = [
   { id: "wizard", label: "1 · Get my data" },
   { id: "analyze", label: "2 · Analyze" },
   { id: "report", label: "3 · My mirror" },
+  { id: "records", label: "4 · Official records" },
   { id: "demo", label: "Demo mode" },
 ];
 
@@ -86,6 +88,12 @@ export default function App() {
         {page === "analyze" && <AnalyzePage onReportReady={setReport} />}
 
         {page === "report" && <ReportPage report={report} onNavigate={setPage} />}
+
+        {page === "records" && (
+          <BrokerPage
+            profileOccupation={report?.profile.demographics.occupation?.value ?? null}
+          />
+        )}
 
         {page === "demo" && <DemoPage onReportReady={setReport} />}
       </main>

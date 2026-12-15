@@ -12,8 +12,19 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const configText = readFileSync(join(root, "src/config/sources.ts"), "utf8");
-const urls = [...new Set([...configText.matchAll(/https:\/\/[^\s"'`]+/g)].map((m) => m[0]))];
+const configFiles = ["src/config/sources.ts", "src/config/disputes.ts", "src/config/optouts.ts"];
+const urls = [
+  ...new Set(
+    configFiles.flatMap((f) => {
+      try {
+        const text = readFileSync(join(root, f), "utf8");
+        return [...text.matchAll(/https:\/\/[^\s"'`]+/g)].map((m) => m[0]);
+      } catch {
+        return [];
+      }
+    }),
+  ),
+];
 
 let failures = 0;
 for (const url of urls) {

@@ -4,11 +4,12 @@
 
 Data Mirror (working title, from `roughdraft.md`) takes archives you already have a legal right to download — Google Takeout, Meta / Facebook / Instagram, TikTok, and more — parses them **entirely on your machine**, and produces a transparent report: inferred demographics, psychographics, in-market intent (IAB segments), and the surprising or wrong inferences made about you. A later phase cross-checks this against official broker/screening records (LexisNexis, credit reports) to flag discrepancies.
 
-> Status: **MVP complete (Sprints 0–7)** — acquisition wizard, Google +
-> Meta parsers, cross-source normalization, privacy gate, evidence-linked
-> local/cloud inference, dark dashboard with exports, and a hardened,
-> eval-tested build (53/54 ground-truth traits, 0 dependency
-> vulnerabilities). Phase 2 backlog is in sprint-roadmap.md.
+> Status: **MVP complete (Sprints 0–7) + Phase 2 underway** — acquisition
+> wizard, Google + Meta parsers, privacy gate, evidence-linked local/cloud
+> inference, dark dashboard with exports, hardened/eval-tested build
+> (53/54 traits, 0 vulnerabilities), plus the Official Records tab
+> (local broker-PDF cross-check). Remaining phase-2 backlog in
+> sprint-roadmap.md.
 > Privacy is the product: raw exports are never uploaded. See [privacy-security.md](privacy-security.md).
 
 ![Data Mirror — Acquisition Wizard in dark mode (real screenshot of the Sprint 7 build)](docs/images/app-dark.png)
