@@ -94,7 +94,7 @@ export default function AnalyzePage({
   const maxHour = stats ? Math.max(1, ...stats.hourHistogram) : 1;
 
   async function startParse(files: File[]) {
-    if (files.length === 0) return;
+    if (files.length === 0 || status === "working") return; // Sprint 14: no overlapping parses
     setStatus("working");
     setError(null);
     setResult(null);

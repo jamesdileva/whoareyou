@@ -53,10 +53,14 @@ export function deriveTier(profile: PersonaProfile): Tier {
   return { label: "Emerging profile", detail: "Limited advertiser-visible segmentation in this data" };
 }
 
+function oneLine(text: string): string {
+  return text.replace(/\s+/g, " ").trim();
+}
+
 function claimLine(label: string, claim: Claim<string> | Claim<string[]> | null): string {
   if (claim === null) return `- **${label}:** insufficient evidence`;
   const value = Array.isArray(claim.value) ? claim.value.join(", ") : claim.value;
-  return `- **${label}:** ${value} (confidence ${Math.round(claim.confidence * 100)}%, ${claim.basis}; evidence: ${claim.evidence.join(" · ")})`;
+  return `- **${label}:** ${oneLine(value)} (confidence ${Math.round(claim.confidence * 100)}%, ${claim.basis}; evidence: ${claim.evidence.map(oneLine).join(" · ")})`;
 }
 
 export function profileToMarkdown(report: ReportData): string {
@@ -89,7 +93,7 @@ export function profileToMarkdown(report: ReportData): string {
   if (profile.anomalies.length > 0) {
     lines.push("", "## Anomalies & surprising inferences");
     for (const a of profile.anomalies) {
-      lines.push(`- ${a.text} (evidence: ${a.evidence.join(" · ")})`);
+      lines.push(`- ${oneLine(a.text)} (evidence: ${a.evidence.map(oneLine).join(" · ")})`);
     }
   }
   lines.push(

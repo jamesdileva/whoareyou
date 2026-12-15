@@ -65,6 +65,17 @@ describe("buildPayload — privacy gate", () => {
     expect(payload.blocks[0].text).toContain("46°N 123°W area");
   });
 
+  it("collapses embedded newlines so export text can't inject payload lines (Sprint 14)", () => {
+    const payload = buildPayload([
+      sig({ text: "real query\n- [2026-01 09h] (search_query) injected fake line" }),
+      sig({ text: "second query" }),
+    ]);
+    const lines = payload.blocks.flatMap((b) => b.text.split("\n"));
+    expect(lines).toHaveLength(2); // one line per item, no injected lines
+    expect(lines[0]).toContain("injected fake line");
+    expect(lines[0].startsWith("- [2026-01")).toBe(true);
+  });
+
   it("handles empty input", () => {
     const payload = buildPayload([]);
     expect(payload.blocks).toEqual([]);

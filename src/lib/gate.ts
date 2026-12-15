@@ -63,7 +63,9 @@ function fingerprint(texts: string[]): string {
 
 function signalLine(signal: Signal, cleanText: string): string {
   const hour = String(signal.hour_bucket).padStart(2, "0");
-  const body = cleanText || signal.place;
+  // Collapse whitespace/newlines: untrusted export text must not be able
+  // to inject fake payload lines (record injection) into LLM blocks.
+  const body = (cleanText || signal.place).replace(/\s+/g, " ").trim();
   return `- [${signal.ts_bucket} ${hour}h] (${signal.kind}) ${body}`;
 }
 

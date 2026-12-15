@@ -33,6 +33,19 @@ describe("extractTextFromPdfDoc", () => {
     expect(out.pages).toBe(2);
     expect(out.text).toBe("Name: Alex Example\nPage two ");
   });
+
+  it("caps extraction at 500 pages with a truncation note (Sprint 14)", async () => {
+    const doc: PdfDocLike = {
+      numPages: 600,
+      async getPage(n) {
+        return { async getTextContent() { return { items: [{ str: `page-${n}` }] }; } };
+      },
+    };
+    const out = await extractTextFromPdfDoc(doc);
+    expect(out.pages).toBe(500);
+    expect(out.text).toContain("[TRUNCATED at 500 pages of 600]");
+    expect(out.text).not.toContain("page-501");
+  });
 });
 
 describe("parseBrokerText", () => {

@@ -93,6 +93,20 @@ no real user data anywhere in the repo, docs/worklog updated, privacy rules
 
 ---
 
+## Final polish & adversarial audit — ✅ done (Phase 2 Sprint 14)
+
+Adversarial pass over the whole codebase after the backlog batch:
+storage helpers that can't throw in storage-less environments, newline
+collapse in LLM payload lines + Markdown exports (record/list injection
+via untrusted export text), 500-page PDF extraction cap, overlapping-parse
+guard on the Analyze dropzone, WCAG AA contrast verified numerically
+(all pairs ≥5.0:1), README screenshot regenerated, and the win-unpack
+exe rebuilt + render-verified via CDP (`scripts/verify-packaged.mjs`).
+Residual known limits are documented in code/worklog (scrubber coverage,
+loose provider formats, no OCR, unsigned exe).
+
+---
+
 ## Phase 2 — backlog (value-ordered, not yet specced)
 
 | Idea | Why it's valuable | Effort |

@@ -327,6 +327,31 @@ factual: what changed, why, how it was verified.
   encrypted-zip path, browser companion, Python CLI. Final
   polish/adversarial audit sprint remains the last planned step.
 
+### 2026-12-14 — Phase 2 Sprint 14: final polish & adversarial audit
+- Fixes from adversarial review: (1) lsGet/lsSet no longer throw when
+  localStorage is unavailable (private mode/quota) — persistence degrades
+  silently instead of crashing wizard/theme/opt-outs; (2) gate payload
+  lines collapse whitespace so untrusted export text cannot inject fake
+  `- [date]` record lines into LLM blocks; (3) Markdown claim/anomaly
+  lines collapse newlines (no list injection in exports); (4) PDF text
+  extraction capped at 500 pages with truncation note; (5) Analyze
+  dropzone/file input ignored while a parse is already running.
+- A11y: contrast computed numerically — dark muted 7.58:1, dark text
+  14.18:1, light muted 5.45:1, accents 9.26:1 (dark) / 5.02:1 (light),
+  danger 7.36:1 — all pass WCAG AA for normal text. (DOM checks only;
+  no screen-reader device pass performed.)
+- Assets: README screenshot regenerated from current build (Edge
+  headless, visually verified incl. Official records tab); exe rebuilt
+  via `npm run dist:win` and re-verified rendering through CDP
+  (`scripts/verify-packaged.mjs` PASS, screenshot updated).
+- Verified: typecheck/lint/test (**140 passed**, +4 adversarial tests)/
+  eval (53/54, P=R=0.974 unchanged)/build pass; prod audit 0 vulns.
+- Residual known limits (accepted, documented): scrubber coverage on
+  context-free names/non-US formats; loose provider export shapes;
+  no OCR for scanned PDFs; unsigned exe; local-LLM latency (~5 min/run
+  on this machine). Backlog items Apple-unlock / browser companion /
+  Python CLI remain open decisions for the user.
+
 ### YYYY-MM-DD — Title
 - What changed / why:
 - Verified:

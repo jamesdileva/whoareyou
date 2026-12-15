@@ -67,6 +67,19 @@ describe("profileToMarkdown", () => {
     expect(md).toContain("demographics.household");
     expect(md).toContain("Flagged in-market for real estate");
   });
+
+  it("collapses newlines in claim values so exports can't inject list items (Sprint 14)", () => {
+    const evil: PersonaProfile = {
+      ...profile,
+      demographics: {
+        ...profile.demographics,
+        occupation: { value: "Dev\n- injected list item", confidence: 0.5, evidence: ["ev\n- also injected"], basis: "inferred" },
+      },
+    };
+    const md = profileToMarkdown({ profile: evil, meta: report.meta });
+    expect(md).not.toContain("\n- injected list item");
+    expect(md).toContain("Dev - injected list item");
+  });
 });
 
 describe("shareCardSvg — redacted by design", () => {

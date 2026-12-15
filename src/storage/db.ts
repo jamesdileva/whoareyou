@@ -75,11 +75,23 @@ export async function deleteAllLocalData(): Promise<void> {
   for (const key of keys) localStorage.removeItem(key);
 }
 
-/** localStorage helpers namespaced to this app (wizard state etc., Sprint 1). */
+/**
+ * localStorage helpers namespaced to this app (wizard state etc.).
+ * Sprint 14 audit: never throw when storage is unavailable (private
+ * browsing, quota, disabled cookies) — degrade to no persistence.
+ */
 export function lsSet(key: string, value: string): void {
-  localStorage.setItem(LOCAL_STORAGE_PREFIX + key, value);
+  try {
+    localStorage.setItem(LOCAL_STORAGE_PREFIX + key, value);
+  } catch {
+    // persistence is best-effort; in-memory app state still works
+  }
 }
 
 export function lsGet(key: string): string | null {
-  return localStorage.getItem(LOCAL_STORAGE_PREFIX + key);
+  try {
+    return localStorage.getItem(LOCAL_STORAGE_PREFIX + key);
+  } catch {
+    return null;
+  }
 }
