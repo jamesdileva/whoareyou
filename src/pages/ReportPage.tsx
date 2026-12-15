@@ -4,7 +4,10 @@ import {
   shareCardSvg,
   type ReportData,
 } from "../lib/report/export";
+import { useMemo, useState } from "react";
 import type { Claim, PersonaProfile } from "../lib/inference/schema";
+import { buildOptOutPlan, parseDone, serializeDone } from "../lib/optoutPlan";
+import { lsGet, lsSet } from "../storage/db";
 import ProfileView from "./ProfileView";
 
 /**
@@ -56,6 +59,19 @@ export default function ReportPage({
   report: ReportData | null;
   onNavigate: (tab: "analyze" | "demo") => void;
 }) {
+  const [doneIds, setDoneIds] = useState<Set<string>>(() => parseDone(lsGet("optouts:done")));
+  const optOutPlan = useMemo(() => buildOptOutPlan(report?.profile ?? null), [report]);
+
+  function toggleDone(id: string) {
+    setDoneIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      lsSet("optouts:done", serializeDone(next));
+      return next;
+    });
+  }
+
   if (!report) {
     return (
       <section className="card">
@@ -180,6 +196,43 @@ export default function ReportPage({
       <section className="card" aria-label="Full report detail">
         <h3>Full report (every claim with evidence)</h3>
         <ProfileView profile={profile} />
+      </section>
+
+      <section className="card" aria-label="Opt-out checklist">
+        <h3>Act on this — opt-out checklist</h3>
+        <p className="muted">
+          {doneIds.size} of {optOutPlan.length} done (stored locally in this
+          browser). Platforms first, then brokers relevant to your profile.
+          The app never submits these forms for you — identity checks happen
+          on each provider's own site.
+        </p>
+        <ul className="check-list">
+          {optOutPlan.map((item) => (
+            <li key={item.id}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={doneIds.has(item.id)}
+                  onChange={() => toggleDone(item.id)}
+                />{" "}
+                <strong>{item.name}</strong>{" "}
+                <span className="badge">{item.priority}</span>{" "}
+                <span className="muted">
+                  {item.category} · effort: {item.effort}
+                </span>
+              </label>
+              <div className="muted">{item.reason}</div>
+              <ul>
+                {item.instructions.map((inst) => (
+                  <li key={inst}>{inst}</li>
+                ))}
+              </ul>
+              <a href={item.url} target="_blank" rel="noreferrer">
+                Open official opt-out page ↗
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="card" aria-label="Provenance">

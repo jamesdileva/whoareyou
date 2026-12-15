@@ -32,7 +32,7 @@ export const DISPUTE_LINKS: DisputeLink[] = [
   {
     id: "acxiom",
     label: "Acxiom Privacy & Data Report",
-    url: "https://privacy.acxiom.com",
+    url: "https://www.acxiom.com/",
     note: "Request Acxiom's personal data report and marketing profile categories.",
     kinds: ["flag", "behavior-paper", "inquiry"],
   },

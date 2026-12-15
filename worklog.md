@@ -215,6 +215,24 @@ factual: what changed, why, how it was verified.
   best-effort across broker formats.
 - Next: Phase 2 Sprint 9 (opt-out assistant), then packaging (.exe).
 
+### 2026-12-14 — Phase 2 Sprint 9: opt-out assistant
+- `src/config/optouts.ts`: 12 official targets (Google/Meta/TikTok ad
+  controls, LexisNexis, Acxiom, Epsilon, LiveRamp, TransUnion marketing,
+  Whitepages, Spokeo, BeenVerified, TruePeopleSearch) with instructions,
+  effort labels, relevance tags.
+- Plan builder (`src/lib/optoutPlan.ts`): platforms first, profile-tag-
+  matched brokers boosted to "relevant", rest standard; done-state codec.
+  Report tab gains the checklist (progress persisted in localStorage).
+  App never submits forms — identity checks stay on provider sites.
+- Link audit (`npm run check:links`, now scanning sources+disputes+
+  optouts): 16 URLs — most 200; AnnualCreditReport/FTC/TransUnion/
+  TruePeopleSearch 403 to bots (real domains); LexisNexis deep path and
+  privacy.acxiom.com failed node fetch AND curl → both switched to
+  verified root URLs (LexisNexis 302, acxiom.com 200).
+- Verified: typecheck/lint/test (121 passed, +5)/build pass.
+- Next: Phase 2 Sprint 10 (packaging .exe win-unpack) per user request
+  to place it last among this batch.
+
 ### YYYY-MM-DD — Title
 - What changed / why:
 - Verified:
