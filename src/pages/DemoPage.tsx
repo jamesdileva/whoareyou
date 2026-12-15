@@ -1,11 +1,16 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DEMO_PERSONAS, generateDemoSignals } from "../lib/demo/generate";
 import { summarizeSignals } from "../lib/demo/stats";
 import { buildDemoProfile } from "../lib/inference/demoProfile";
 import { sanitizeProfile } from "../lib/inference/schema";
 import ProfileView from "./ProfileView";
+import type { ReportData } from "../lib/report/export";
 
-export default function DemoPage() {
+export default function DemoPage({
+  onReportReady,
+}: {
+  onReportReady?: (report: ReportData) => void;
+}) {
   const [personaId, setPersonaId] = useState(DEMO_PERSONAS[0].id);
   const [seed, setSeed] = useState(42);
   const [showReport, setShowReport] = useState(false);
@@ -16,6 +21,21 @@ export default function DemoPage() {
     [personaId, seed],
   );
   const stats = useMemo(() => summarizeSignals(signals), [signals]);
+  const previewProfile = useMemo(
+    () =>
+      sanitizeProfile(
+        buildDemoProfile(signals, persona.topics.map((t) => t.text)),
+      ).profile,
+    [signals, persona],
+  );
+
+  useEffect(() => {
+    if (!showReport) return;
+    onReportReady?.({
+      profile: previewProfile,
+      meta: { sourceLabel: `Demo Mode rule-based preview (${persona.label}, seed ${seed})` },
+    });
+  }, [showReport, previewProfile, persona.label, seed, onReportReady]);
   const maxHour = Math.max(1, ...stats.hourHistogram);
 
   return (
@@ -115,7 +135,7 @@ export default function DemoPage() {
         </button>
         {showReport && (
           <ProfileView
-            profile={sanitizeProfile(buildDemoProfile(signals, persona.topics.map((t) => t.text))).profile}
+            profile={previewProfile}
             footer="Rule-based demo preview · synthetic data · no model was called"
           />
         )}

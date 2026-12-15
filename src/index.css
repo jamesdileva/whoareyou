@@ -1,7 +1,46 @@
+/* Dark-first theme (Sprint 6). Default :root is dark; [data-theme="light"] overrides. */
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
+  --bg: #0b1220;
+  --panel: #141d31;
+  --panel-border: #2b3a58;
+  --text: #e8ecf3;
+  --muted: #9fb0c3;
+  --accent: #fca311;
+  --accent-fg: #14213d;
+  --active-bg: #fca311;
+  --active-fg: #14213d;
+  --link: #7cc4ff;
+  --danger: #ff8a80;
+  --ok-bg: #12351a;
+  --ok-border: #2e7d32;
+  --notice-bg: #3a2f0b;
+  --notice-border: #f9a825;
+  --input-bg: #0d1526;
+  --bar-track: #24334f;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   line-height: 1.5;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --panel-border: #9aa5b1;
+  --text: #14213d;
+  --muted: #5b6b7f;
+  --accent: #b45309;
+  --accent-fg: #ffffff;
+  --active-bg: #14213d;
+  --active-fg: #ffffff;
+  --link: #1d4ed8;
+  --danger: #b3261e;
+  --ok-bg: #e8f5e9;
+  --ok-border: #2e7d32;
+  --notice-bg: #fff8e1;
+  --notice-border: #f9a825;
+  --input-bg: #ffffff;
+  --bar-track: #dde3ec;
 }
 
 * {
@@ -10,15 +49,23 @@
 
 body {
   margin: 0;
-  background: #f6f7f9;
-  color: #14213d;
+  background: var(--bg);
+  color: var(--text);
 }
 
-@media (prefers-color-scheme: dark) {
-  body {
-    background: #0e1626;
-    color: #e8ecf3;
-  }
+a {
+  color: var(--link);
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  background: var(--input-bg);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 0.4rem;
+  padding: 0.3rem 0.5rem;
 }
 
 .app {
@@ -34,6 +81,12 @@ body {
   gap: 1rem;
 }
 
+.header-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
 .app-header h1 {
   margin: 0;
   font-size: 1.75rem;
@@ -45,16 +98,10 @@ body {
 }
 
 .privacy-banner {
-  background: #e8f5e9;
-  border: 1px solid #2e7d32;
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
   border-radius: 0.5rem;
   padding: 0.75rem 1rem;
-}
-
-@media (prefers-color-scheme: dark) {
-  .privacy-banner {
-    background: #12351a;
-  }
 }
 
 .page-nav {
@@ -69,39 +116,41 @@ button {
   font: inherit;
   padding: 0.45rem 0.9rem;
   border-radius: 0.5rem;
-  border: 1px solid #14213d;
-  background: transparent;
-  color: inherit;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  color: var(--text);
   cursor: pointer;
 }
 
 .nav-button.active {
-  background: #14213d;
-  color: #fff;
+  background: var(--active-bg);
+  color: var(--active-fg);
+  border-color: var(--active-bg);
 }
 
 button.danger {
-  border-color: #b3261e;
-  color: #b3261e;
-  white-space: nowrap;
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .notice {
-  background: #fff8e1;
-  border: 1px solid #f9a825;
+  background: var(--notice-bg);
+  border: 1px solid var(--notice-border);
   border-radius: 0.5rem;
   padding: 0.75rem 1rem;
 }
 
 .card {
-  border: 1px solid #9aa5b1;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
   border-radius: 0.75rem;
   padding: 1rem 1.25rem;
   margin: 1rem 0;
 }
 
 .muted {
-  opacity: 0.8;
+  opacity: 0.85;
+  color: var(--muted);
   font-size: 0.9rem;
 }
 
@@ -124,6 +173,7 @@ button.danger {
 
 button.quiet {
   border-color: transparent;
+  background: transparent;
   text-decoration: underline;
   padding: 0.45rem 0.3rem;
 }
@@ -142,12 +192,12 @@ button.quiet {
   align-items: flex-end;
   gap: 2px;
   height: 60px;
-  border-bottom: 1px solid #9aa5b1;
+  border-bottom: 1px solid var(--panel-border);
 }
 
 .hour-bar {
   flex: 1;
-  background: #fca311;
+  background: var(--accent);
   min-width: 4px;
 }
 
@@ -167,8 +217,100 @@ button.quiet {
   word-break: break-word;
 }
 
+/* --- Report dashboard (Sprint 6) --- */
+.tier-banner {
+  border: 2px solid var(--accent);
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+  background: var(--panel);
+}
+
+.tier-banner .tier-label {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0.25rem 0;
+}
+
+.gauge-row {
+  display: grid;
+  grid-template-columns: 10rem 1fr 3.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.45rem 0;
+}
+
+.gauge-track {
+  height: 0.65rem;
+  border-radius: 999px;
+  background: var(--bar-track);
+  overflow: hidden;
+}
+
+.gauge-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
 .app-footer {
   margin-top: 3rem;
   font-size: 0.85rem;
   opacity: 0.8;
+}
+
+/* --- Mobile (Sprint 6) --- */
+@media (max-width: 640px) {
+  .app-header {
+    flex-direction: column;
+  }
+  .gauge-row {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+  .card {
+    padding: 0.8rem;
+  }
+  .app {
+    padding: 1rem 0.6rem 2rem;
+  }
+}
+
+/* --- Print / save-as-PDF (Sprint 6): only the report, on white --- */
+@media print {
+  body {
+    background: #ffffff;
+    color: #111111;
+  }
+  .app-header,
+  .page-nav,
+  .privacy-banner,
+  .app-footer,
+  .no-print {
+    display: none !important;
+  }
+  .card,
+  .tier-banner {
+    background: #ffffff;
+    border-color: #999999;
+    color: #111111;
+    break-inside: avoid;
+  }
+  .muted {
+    color: #444444;
+  }
+  .gauge-fill {
+    background: #333333;
+  }
+  a {
+    color: #111111;
+    text-decoration: none;
+  }
 }

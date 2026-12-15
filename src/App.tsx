@@ -1,8 +1,11 @@
 import { useState } from "react";
 import AnalyzePage from "./pages/AnalyzePage";
 import DemoPage from "./pages/DemoPage";
+import ReportPage from "./pages/ReportPage";
 import WizardPage from "./pages/WizardPage";
-import { deleteAllLocalData } from "./storage/db";
+import type { ReportData } from "./lib/report/export";
+import { applyTheme, THEME_STORAGE_KEY, type Theme } from "./lib/theme";
+import { deleteAllLocalData, lsSet } from "./storage/db";
 
 type Page = "wizard" | "analyze" | "report" | "demo";
 
@@ -16,6 +19,17 @@ const PAGES: { id: Page; label: string }[] = [
 export default function App() {
   const [page, setPage] = useState<Page>("wizard");
   const [notice, setNotice] = useState<string | null>(null);
+  const [report, setReport] = useState<ReportData | null>(null);
+  const [theme, setTheme] = useState<Theme>(
+    () => (document.documentElement.dataset.theme === "light" ? "light" : "dark"),
+  );
+
+  function toggleTheme() {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    applyTheme(next);
+    lsSet(THEME_STORAGE_KEY, next);
+  }
 
   async function handleDeleteAll() {
     await deleteAllLocalData();
@@ -32,9 +46,14 @@ export default function App() {
             exports, analyzed on this device.
           </p>
         </div>
-        <button type="button" className="danger" onClick={handleDeleteAll}>
-          Delete my data
-        </button>
+        <div className="header-actions">
+          <button type="button" onClick={toggleTheme} aria-label="Toggle color theme">
+            {theme === "dark" ? "Light mode" : "Dark mode"}
+          </button>
+          <button type="button" className="danger" onClick={handleDeleteAll}>
+            Delete my data
+          </button>
+        </div>
       </header>
 
       <p className="privacy-banner" role="note">
@@ -61,24 +80,11 @@ export default function App() {
       <main>
         {page === "wizard" && <WizardPage />}
 
-        {page === "analyze" && <AnalyzePage />}
+        {page === "analyze" && <AnalyzePage onReportReady={setReport} />}
 
-        {page === "report" && (
-          <section>
-            <h2>My mirror</h2>
-            <p>
-              Your evidence-linked persona report arrives in{" "}
-              <strong>Sprint 6</strong>: inferred demographics, IAB segments,
-              anomalies — every claim showing its evidence and confidence.
-              Inference runs from the Analyze tab through the Sprint 4
-              privacy gate (Sprint 5: local Ollama or bring-your-own-key
-              cloud, evidence-linked claims only); this dashboard is
-              Sprint 6.
-            </p>
-          </section>
-        )}
+        {page === "report" && <ReportPage report={report} onNavigate={setPage} />}
 
-        {page === "demo" && <DemoPage />}
+        {page === "demo" && <DemoPage onReportReady={setReport} />}
       </main>
 
       <footer className="app-footer">

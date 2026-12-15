@@ -74,12 +74,12 @@ no real user data anywhere in the repo, docs/worklog updated, privacy rules
 ## Sprint 6 — Dashboard, report & export (M)
 *Goal: the "mirror" moment, shareable.*
 
-- [ ] Dashboard: tier banner, demographic gauges, psychographics, IAB segment tags, anomalies (draft §5 layout as seed)
-- [ ] Every claim expandable to its evidence; provenance footer (sources, coverage, model, prompt version)
-- [ ] Export: Markdown/PDF report + redacted **share card** (image) safe to post publicly
-- [ ] Print stylesheet; mobile-responsive pass
+- [x] Dashboard: tier banner, demographic gauges, psychographics, IAB segment tags, anomalies (draft §5 layout as seed) — dark-first theme with persisted light toggle (user request)
+- [x] Every claim expandable to its evidence; provenance footer (sources, coverage, model, prompt version) — evidence always visible with confidence + basis; provenance card on Report tab
+- [x] Export: Markdown/PDF report + redacted **share card** (image) safe to post publicly — Markdown download, print-to-PDF, SVG share card (summary+tier+segments only, scrubbed, XML-escaped)
+- [x] Print stylesheet; mobile-responsive pass
 
-**Accept:** exported report reads standalone; share card contains no identifiers.
+**Accept:** ✅ met 2026-12-14 — Markdown export is standalone (tier, claims+evidence, provenance, dropped-claims note); share-card tests prove seeded PII/evidence/demographics never appear. Report tab is fed by both Analyze inference and Demo previews.
 
 ## Sprint 7 — Hardening & evaluation (M)
 *Goal: trust it with real data.*

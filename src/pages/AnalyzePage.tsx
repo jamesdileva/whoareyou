@@ -16,6 +16,7 @@ import {
   type InferenceRunResult,
 } from "../lib/inference/pipeline";
 import { kvCacheStore } from "../lib/inference/cache";
+import type { ReportData } from "../lib/report/export";
 import { summarizeSignals } from "../lib/demo/stats";
 import type { FileCoverage } from "../lib/adapters/google";
 
@@ -64,7 +65,11 @@ function CoverageSection({ title, coverage }: { title: string; coverage: Coverag
   );
 }
 
-export default function AnalyzePage() {
+export default function AnalyzePage({
+  onReportReady,
+}: {
+  onReportReady?: (report: ReportData) => void;
+}) {
   const [status, setStatus] = useState<Status>("idle");
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -148,7 +153,7 @@ export default function AnalyzePage() {
     ]
       .filter(Boolean)
       .join("; ");
-    return runInference({
+    const inferenceResult = await runInference({
       provider,
       payload: req.payload,
       confirmationId: req.confirmationId,
@@ -156,6 +161,19 @@ export default function AnalyzePage() {
       coverageSummary,
       cache: kvCacheStore(),
     });
+    onReportReady?.({
+      profile: inferenceResult.profile,
+      meta: {
+        sourceLabel: `Analyze tab (${inferenceResult.providerLabel})`,
+        generatedAt: inferenceResult.generatedAt,
+        providerLabel: inferenceResult.providerLabel,
+        modelId: inferenceResult.modelId,
+        promptVersion: inferenceResult.promptVersion,
+        droppedClaims: inferenceResult.droppedClaims,
+        coverageSummary,
+      },
+    });
+    return inferenceResult;
   }
 
   return (

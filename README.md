@@ -4,11 +4,11 @@
 
 Data Mirror (working title, from `roughdraft.md`) takes archives you already have a legal right to download — Google Takeout, Meta / Facebook / Instagram, TikTok, and more — parses them **entirely on your machine**, and produces a transparent report: inferred demographics, psychographics, in-market intent (IAB segments), and the surprising or wrong inferences made about you. A later phase cross-checks this against official broker/screening records (LexisNexis, credit reports) to flag discrepancies.
 
-> Status: **Sprint 5 complete** — inference pipeline live through the
-> privacy gate 🔒: 3-stage, evidence-linked persona profiles via local
-> Ollama or your own OpenAI-compatible cloud key (results cached;
-> evidence-free claims dropped and reported). Demo Mode previews reports
-> with no LLM at all. Sprint 6 (dashboard/export) is next.
+> Status: **Sprint 6 complete** — dark-first dashboard ("My mirror" tab)
+> with tier banner, confidence gauges, segment tags and anomalies;
+> exports as Markdown, print-to-PDF, or a redacted share card. Inference
+> (Sprint 5) runs locally via Ollama or BYOK cloud through the privacy
+> gate. Sprint 7 (hardening & evaluation) is next.
 > Privacy is the product: raw exports are never uploaded. See [privacy-security.md](privacy-security.md).
 
 ## Running locally

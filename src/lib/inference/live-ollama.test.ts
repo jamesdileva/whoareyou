@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+
+declare const process: { env: Record<string, string | undefined> };
 import { buildPayload } from "../gate";
 import { generateDemoSignals } from "../demo/generate";
 import { runInference } from "./pipeline";

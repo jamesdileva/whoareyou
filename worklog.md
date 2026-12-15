@@ -147,6 +147,29 @@ factual: what changed, why, how it was verified.
   with mocked fetch only (no key/endpoint exercised live).
 - Next: Sprint 6 (dashboard + export/share card).
 
+### 2026-12-14 — Sprint 6: dashboard, report & export (dark theme)
+- Dark-first theming: CSS-variable palette (`:root` dark default,
+  `[data-theme="light"]` overrides), persisted toggle in header,
+  `initTheme()` before first paint; inputs/links/bars themed in both.
+- Report dashboard (`src/pages/ReportPage.tsx`): tier banner (derived
+  deterministically: value-tier claim → segment count → in-market →
+  emerging), confidence gauges with progressbar semantics, segment/
+  hobby tags, anomalies, full ProfileView detail, provenance card.
+  Fed from Analyze inference (via `onReportReady`) and Demo previews;
+  empty state guides to both.
+- Exports (`src/lib/report/export.ts`): standalone Markdown (claims +
+  evidence + provenance + dropped list); print stylesheet (report-only,
+  white) for PDF via browser print; SVG share card — summary+tier+
+  segments only, scrubbed + XML-escaped, explicitly excludes evidence
+  and demographics (tested against seeded PII).
+- Also fixed en route: Sprint 5's live test used `process.env` without
+  Node types — full typecheck now green with a local declaration.
+- Verified: typecheck/lint/test (94 passed, 1 skipped live)/build pass;
+  preview smoke 200; built CSS verified to contain dark default, light
+  override, and print rules. Mobile pass is CSS-only (no device/browser
+  visual check performed — honest limit).
+- Next: Sprint 7 (hardening & evaluation 🔒).
+
 ### YYYY-MM-DD — Title
 - What changed / why:
 - Verified:

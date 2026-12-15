@@ -1,0 +1,205 @@
+import {
+  deriveTier,
+  profileToMarkdown,
+  shareCardSvg,
+  type ReportData,
+} from "../lib/report/export";
+import type { Claim, PersonaProfile } from "../lib/inference/schema";
+import ProfileView from "./ProfileView";
+
+/**
+ * Sprint 6 dashboard ("My mirror" tab): tier banner, confidence gauges,
+ * segment tags, anomalies, full evidence-linked detail, provenance —
+ * plus Markdown / redacted share-card / print-PDF exports.
+ */
+
+function downloadText(filename: string, text: string, mime: string): void {
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+interface GaugeItem {
+  label: string;
+  value: string;
+  confidence: number;
+}
+
+function collectGauges(profile: PersonaProfile): GaugeItem[] {
+  const rows: [string, Claim<string> | Claim<string[]> | null][] = [
+    ["Age range", profile.demographics.ageRange],
+    ["Income tier", profile.demographics.incomeTier],
+    ["Education", profile.demographics.education],
+    ["Occupation", profile.demographics.occupation],
+    ["Household", profile.demographics.household],
+    ["Tech savviness", profile.psychographics.techSavviness],
+    ["Media habits", profile.psychographics.mediaHabits],
+    ["Value tier", profile.commercial.valueTier],
+  ];
+  return rows
+    .filter(([, claim]) => claim !== null)
+    .map(([label, claim]) => ({
+      label,
+      value: Array.isArray(claim!.value) ? claim!.value.join(", ") : String(claim!.value),
+      confidence: claim!.confidence,
+    }));
+}
+
+export default function ReportPage({
+  report,
+  onNavigate,
+}: {
+  report: ReportData | null;
+  onNavigate: (tab: "analyze" | "demo") => void;
+}) {
+  if (!report) {
+    return (
+      <section className="card">
+        <h2>My mirror</h2>
+        <p>No report yet. Run inference on the Analyze tab (through the privacy
+        gate), or generate a rule-based demo preview — then your dashboard
+        appears here.</p>
+        <p>
+          <button type="button" onClick={() => onNavigate("analyze")}>
+            Go to Analyze
+          </button>{" "}
+          <button type="button" onClick={() => onNavigate("demo")}>
+            Try Demo Mode
+          </button>
+        </p>
+      </section>
+    );
+  }
+
+  const { profile, meta } = report;
+  const tier = deriveTier(profile);
+  const gauges = collectGauges(profile);
+  const tags = [
+    ...(profile.commercial.iabSegments?.value ?? []),
+    ...(profile.commercial.inMarket?.value ?? []),
+    ...(profile.psychographics.hobbies?.value ?? []),
+  ];
+
+  return (
+    <>
+      <section className="app-header">
+        <div>
+          <h2>My mirror</h2>
+          <p className="muted">Derived from: {meta.sourceLabel}</p>
+        </div>
+      </section>
+
+      <div className="report-actions no-print">
+        <button
+          type="button"
+          onClick={() =>
+            downloadText("data-mirror-report.md", profileToMarkdown(report), "text/markdown")
+          }
+        >
+          Download Markdown report
+        </button>
+        <button
+          type="button"
+          onClick={() => downloadText("data-mirror-share-card.svg", shareCardSvg(report), "image/svg+xml")}
+        >
+          Download redacted share card (SVG)
+        </button>
+        <button type="button" onClick={() => window.print()}>
+          Print / save as PDF
+        </button>
+      </div>
+
+      <section className="tier-banner" aria-label="Advertiser tier">
+        <span className="muted">Overall advertiser-value tier</span>
+        <p className="tier-label">{tier.label}</p>
+        <p className="muted">{tier.detail}</p>
+        {profile.summary && <p>{profile.summary}</p>}
+      </section>
+
+      {gauges.length > 0 && (
+        <section className="card" aria-label="Confidence gauges">
+          <h3>Profile confidence</h3>
+          {gauges.map((g) => (
+            <div key={g.label} className="gauge-row">
+              <span>
+                <strong>{g.label}</strong>
+                <br />
+                <span className="muted">{g.value}</span>
+              </span>
+              <span
+                className="gauge-track"
+                role="progressbar"
+                aria-valuenow={Math.round(g.confidence * 100)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={`${g.label} confidence`}
+              >
+                <span
+                  className="gauge-fill"
+                  style={{ display: "block", width: `${Math.round(g.confidence * 100)}%` }}
+                />
+              </span>
+              <span>{Math.round(g.confidence * 100)}%</span>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {tags.length > 0 && (
+        <section className="card" aria-label="Segments and tags">
+          <h3>Segments & tags</h3>
+          <p>
+            {tags.map((tag) => (
+              <span key={tag} className="badge interest-chip">
+                {tag}
+              </span>
+            ))}
+          </p>
+        </section>
+      )}
+
+      {profile.anomalies.length > 0 && (
+        <section className="card" aria-label="Anomalies">
+          <h3>Surprising inferences</h3>
+          <ul>
+            {profile.anomalies.map((a) => (
+              <li key={a.text}>
+                {a.text}
+                <br />
+                <span className="muted">Evidence: {a.evidence.join(" · ")}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="card" aria-label="Full report detail">
+        <h3>Full report (every claim with evidence)</h3>
+        <ProfileView profile={profile} />
+      </section>
+
+      <section className="card" aria-label="Provenance">
+        <h3>Provenance</h3>
+        <ul>
+          <li>Source: {meta.sourceLabel}</li>
+          {meta.coverageSummary && <li>Coverage: {meta.coverageSummary}</li>}
+          {meta.providerLabel && <li>Provider: {meta.providerLabel}</li>}
+          {meta.modelId && <li>Model: {meta.modelId}</li>}
+          {meta.promptVersion && <li>Prompt version: {meta.promptVersion}</li>}
+          {meta.generatedAt && <li>Generated: {new Date(meta.generatedAt).toLocaleString()}</li>}
+          {meta.droppedClaims && meta.droppedClaims.length > 0 && (
+            <li>Dropped for lack of evidence: {meta.droppedClaims.join(", ")}</li>
+          )}
+        </ul>
+        <p className="muted">
+          Inferred attributes are inferences, not facts — and the share card
+          above is redacted (no evidence or demographics) by design.
+        </p>
+      </section>
+    </>
+  );
+}
