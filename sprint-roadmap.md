@@ -24,13 +24,13 @@ no real user data anywhere in the repo, docs/worklog updated, privacy rules
 ## Sprint 1 — Data acquisition + Demo Mode (M) ⭐ the differentiator
 *Goal: solve "getting the data" and time-to-first-value.*
 
-- [ ] **Acquisition Wizard** per [data-acquisition.md](data-acquisition.md) §4: Google + Meta cards (deep links, tick-box checklists, wait ranges, request states persisted locally)
-- [ ] **Export validator**: JSON-vs-HTML detection, split-part completeness, expected-file inventory, empty-history explainer
-- [ ] **Demo Mode**: synthetic persona datasets (2–3 archetypes, generated not hand-copied) flowing through the *real* pipeline with a clear "DEMO DATA" banner 🔒
-- [ ] "While you wait" help panel + FAQ (no passwords, ever)
-- [ ] Link-rot check task for provider URLs (config in one file)
+- [x] **Acquisition Wizard** per [data-acquisition.md](data-acquisition.md) §4: Google + Meta cards (deep links, tick-box checklists, wait ranges, request states persisted locally) — TikTok/X shown as phase-2 cards
+- [x] **Export validator**: JSON-vs-HTML detection, split-part completeness, expected-file inventory, empty-history explainer (inside-zip inventory completes with Sprint 2/3 parsers)
+- [x] **Demo Mode**: synthetic persona datasets (2–3 archetypes, generated not hand-copied) flowing through the *real* pipeline with a clear "DEMO DATA" banner 🔒 — signals → stats today; LLM narrative in Sprint 5
+- [x] "While you wait" help panel + FAQ (no passwords, ever)
+- [x] Link-rot check task for provider URLs (config in one file) — `npm run check:links`; all 4 URLs returned 200 on 2026-12-14 (Meta deep link 404'd for bots → root URL + verbal navigation)
 
-**Accept:** a new user sees a full demo report in <1 min with zero uploads; wizard states survive a page reload; an HTML-format Meta zip gets the "re-request as JSON" guidance.
+**Accept:** ✅ met 2026-12-14 — demo stats render instantly with zero uploads; wizard state persists via localStorage (codec-tested); HTML-Meta validator guidance unit-tested. 22 tests pass.
 
 ## Sprint 2 — Google Takeout parser (M)
 *Goal: first real end-to-end (parse → normalized signals → coverage report).*

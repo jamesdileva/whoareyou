@@ -93,6 +93,64 @@ button.danger {
   padding: 0.75rem 1rem;
 }
 
+.card {
+  border: 1px solid #9aa5b1;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+}
+
+.muted {
+  opacity: 0.8;
+  font-size: 0.9rem;
+}
+
+.badge {
+  display: inline-block;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.wizard-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+button.quiet {
+  border-color: transparent;
+  text-decoration: underline;
+  padding: 0.45rem 0.3rem;
+}
+
+.dropzone {
+  border-style: dashed;
+}
+
+.check-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.hour-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 60px;
+  border-bottom: 1px solid #9aa5b1;
+}
+
+.hour-bar {
+  flex: 1;
+  background: #fca311;
+  min-width: 4px;
+}
+
 .app-footer {
   margin-top: 3rem;
   font-size: 0.85rem;

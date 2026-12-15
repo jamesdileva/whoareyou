@@ -42,6 +42,23 @@ factual: what changed, why, how it was verified.
 - Note: no hosted CI yet — scripts are the gate until a remote is chosen.
 - Next: Sprint 1 (Acquisition Wizard + Demo Mode).
 
+### 2026-12-14 — Sprint 1: Acquisition Wizard, validator, Demo Mode
+- Plan/scope per sprint-roadmap Sprint 1; workflow note: plan → scope →
+  implement → test → worklog → commit → push, every sprint (user request).
+- Implemented: `src/config/sources.ts` (single source of truth for provider
+  links/checklists/waits), Wizard UI with localStorage-persisted state
+  machine + FAQ/"while you wait", export validator (format, split-part
+  gaps, file inventory, empty-MyActivity explainer), Demo Mode with 3
+  seeded synthetic personas → canonical signals → stats (hour histogram,
+  top domains/texts/places), `npm run check:links` script.
+- Scope honesty: validator sees file names/sizes (inside-zip inventory
+  waits for Sprint 2/3 parsers); demo shows pipeline stats, LLM narrative
+  is Sprint 5; no screenshots/notifications yet.
+- Verified: typecheck/lint/test (22 tests)/build pass; `check:links` —
+  all 4 URLs 200 after switching Meta to Accounts Center root (deep link
+  404'd unauthenticated); preview smoke test 200, 0 external refs.
+- Next: Sprint 2 (Google Takeout parser, streaming worker).
+
 <!-- Template for future entries:
 
 ### YYYY-MM-DD — Title

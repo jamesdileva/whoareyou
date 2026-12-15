@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { createParserWorker, pingParserWorker } from "./lib/parserClient";
+import DemoPage from "./pages/DemoPage";
+import WizardPage from "./pages/WizardPage";
 import { deleteAllLocalData } from "./storage/db";
 
 type Page = "wizard" | "analyze" | "report" | "demo";
@@ -71,22 +73,7 @@ export default function App() {
       </nav>
 
       <main>
-        {page === "wizard" && (
-          <section>
-            <h2>Get your data</h2>
-            <p>
-              Exports come from each provider's official page — Google
-              Takeout, Meta's "Download your information", and more. Providers
-              prepare the archive server-side; that takes minutes to days and
-              can't be automated (see <code>data-acquisition.md</code>).
-            </p>
-            <p>
-              <strong>Sprint 1</strong> builds the guided wizard here: deep
-              links, tick-box checklists (JSON, not HTML!), realistic wait
-              times, and resume-later state — all stored locally only.
-            </p>
-          </section>
-        )}
+        {page === "wizard" && <WizardPage />}
 
         {page === "analyze" && (
           <section>
@@ -119,16 +106,7 @@ export default function App() {
           </section>
         )}
 
-        {page === "demo" && (
-          <section>
-            <h2>Demo mode</h2>
-            <p>
-              <strong>Sprint 1</strong> adds synthetic personas that flow
-              through the real pipeline, so you can see a full report in under
-              a minute — no waiting days for Takeout, nothing to upload.
-            </p>
-          </section>
-        )}
+        {page === "demo" && <DemoPage />}
       </main>
 
       <footer className="app-footer">

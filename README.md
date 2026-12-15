@@ -4,9 +4,10 @@
 
 Data Mirror (working title, from `roughdraft.md`) takes archives you already have a legal right to download — Google Takeout, Meta / Facebook / Instagram, TikTok, and more — parses them **entirely on your machine**, and produces a transparent report: inferred demographics, psychographics, in-market intent (IAB segments), and the surprising or wrong inferences made about you. A later phase cross-checks this against official broker/screening records (LexisNexis, credit reports) to flag discrepancies.
 
-> Status: **Sprint 0 complete** — app shell scaffolded (TypeScript + React +
-> Vite), parser-worker and local-storage foundations in place. Sprint 1
-> (Acquisition Wizard + Demo Mode) is next.
+> Status: **Sprint 1 complete** — Acquisition Wizard (Google + Meta cards,
+> locally-persisted progress), export validator, and Demo Mode (3 seeded
+> synthetic personas through the signal pipeline) are live in the shell.
+> Sprint 2 (Google Takeout parser) is next.
 > Privacy is the product: raw exports are never uploaded. See [privacy-security.md](privacy-security.md).
 
 ## Running locally
@@ -20,7 +21,12 @@ npm run build   # production build into dist/
 npm run preview # serves dist/ with the strict production CSP
 npm test        # Vitest (includes redaction + storage-delete tests)
 npm run typecheck; npm run lint
+npm run check:links  # verify provider URLs in src/config/sources.ts still resolve
 ```
+
+Try it: tab 1 walks you through requesting a Google/Meta export (and
+validates a download by file names); tab 4 (Demo Mode) generates a synthetic
+persona instantly — no uploads, nothing leaves the device.
 
 The shell has four tabs (Get my data / Analyze / My mirror / Demo mode).
 The Analyze tab's "Test parser worker" button is the Sprint 0 smoke test.
