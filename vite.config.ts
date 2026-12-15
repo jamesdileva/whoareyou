@@ -30,6 +30,9 @@ const DEV_CSP = [
 ].join("; ");
 
 export default defineConfig({
+  // Relative asset paths so the same dist/ works over http(s) AND inside
+  // the Electron shell's app:// protocol (Sprint 10 blank-page fix).
+  base: "./",
   plugins: [react()],
   server: { headers: { "Content-Security-Policy": DEV_CSP } },
   preview: { headers: { "Content-Security-Policy": PROD_CSP } },

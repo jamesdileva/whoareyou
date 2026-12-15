@@ -254,6 +254,26 @@ factual: what changed, why, how it was verified.
   sources (TikTok/X/Spotify/Netflix/Amazon/Apple/Reddit), deletion
   guides, Apple encrypted-zip path, browser companion, Python CLI.
 
+### 2026-12-14 — Bugfix: packaged .exe blank page (reported by user)
+- Symptom: win-unpack exe showed only the dark window background.
+  Root causes: (1) Vite emitted absolute asset paths (`/assets/…`)
+  which 404 under file://; (2) Chromium blocks ES-module scripts over
+  file:// (CORS null origin) — so React never loaded. The Sprint 10
+  launch smoke test only checked the process responded, not the DOM —
+  that gap is why it shipped.
+- Fix: `base: "./"` in vite.config.ts (relative assets; web preview
+  unaffected) + privileged `app://` protocol in electron/main.cjs
+  serving dist/ from the asar with explicit MIME types and traversal
+  guard; CSP updated for the app: origin (still no external requests
+  except localhost Ollama).
+- Verification upgrade: `scripts/verify-packaged.mjs` launches the exe
+  with --remote-debugging-port, reads rendered #root text over CDP, and
+  captures a screenshot (`docs/images/app-exe.png`, visually verified:
+  full Wizard renders incl. all 5 tabs). Use it after every packaging
+  change: `npm run dist:win`, launch exe with the flag, run the script.
+- Verified: typecheck/lint/test (121 passed)/build pass; exe rebuilt
+  and re-verified rendering via CDP (exit 0).
+
 ### YYYY-MM-DD — Title
 - What changed / why:
 - Verified:
