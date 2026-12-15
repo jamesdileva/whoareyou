@@ -312,6 +312,21 @@ factual: what changed, why, how it was verified.
   real-export shape drift will need fixture updates over time.
 - Next: Phase 2 Sprint 13 (deletion guides), then discussion items.
 
+### 2026-12-14 — Phase 2 Sprint 13: deletion guides
+- `src/config/deletionGuides.ts`: 9 services with official control links
+  + concise steps (activity history deletion, auto-delete, viewing
+  history hiding, X bulk-delete caveat + credential-tool warning).
+  Report tab gains a collapsible Deletion guides section after Opt-outs.
+- Link audit (24 URLs across all configs): everything resolves;
+  403/429s are bot walls on real domains (AnnualCreditReport, FTC,
+  TransUnion, TruePeopleSearch, myaccount.google.com); LexisNexis root
+  fails node-fetch TLS but curl-verified 302 earlier — kept, noted.
+- Verified: typecheck/lint/test (136 passed, +1 config test)/build;
+  check:links run recorded above in session log.
+- Stopped here per user request for discussion before: Apple
+  encrypted-zip path, browser companion, Python CLI. Final
+  polish/adversarial audit sprint remains the last planned step.
+
 ### YYYY-MM-DD — Title
 - What changed / why:
 - Verified:

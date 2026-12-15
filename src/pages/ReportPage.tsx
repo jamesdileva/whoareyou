@@ -15,6 +15,7 @@ import {
 } from "../lib/snapshots";
 import { buildOptOutPlan, parseDone, serializeDone } from "../lib/optoutPlan";
 import { lsGet, lsSet } from "../storage/db";
+import { DELETION_GUIDES } from "../config/deletionGuides";
 import ProfileView from "./ProfileView";
 
 /**
@@ -371,6 +372,33 @@ export default function ReportPage({
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="card" aria-label="Deletion guides">
+        <h3>Deletion guides — change what platforms keep</h3>
+        <p className="muted">
+          Opting out stops future targeting; deleting history removes the
+          past. These are the official controls per service — the app never
+          deletes anything for you.
+        </p>
+        {DELETION_GUIDES.map((guide) => (
+          <details key={guide.id}>
+            <summary>
+              <strong>{guide.service}</strong>{" "}
+              <span className="muted">— {guide.scope}</span>
+            </summary>
+            <ol>
+              {guide.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            <p>
+              <a href={guide.url} target="_blank" rel="noreferrer">
+                Open {guide.service} privacy controls ↗
+              </a>
+            </p>
+          </details>
+        ))}
       </section>
 
       <section className="card" aria-label="Provenance">

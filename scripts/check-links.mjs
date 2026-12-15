@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const configFiles = ["src/config/sources.ts", "src/config/disputes.ts", "src/config/optouts.ts"];
+const configFiles = ["src/config/sources.ts", "src/config/disputes.ts", "src/config/optouts.ts", "src/config/deletionGuides.ts"];
 const urls = [
   ...new Set(
     configFiles.flatMap((f) => {
