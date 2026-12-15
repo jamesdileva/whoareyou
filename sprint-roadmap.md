@@ -103,7 +103,7 @@ no real user data anywhere in the repo, docs/worklog updated, privacy rules
 | More sources: TikTok, X, Spotify, Netflix, Amazon, Apple, Reddit | Coverage = accuracy; wizard cards mostly exist in data-acquisition.md | S–M each |
 | In-app **deletion guides**: deep links to pause/delete ad personalization (Google Ad Settings, Meta Ad Preferences…) | The mirror shows the profile; this lets users change it | S |
 | Encrypted-zip wizard path (Apple) + password-in-memory only | Unblocks Apple source | S |
-| Desktop (Tauri) + optional bundled local model | True air-gapped mode for non-technical users | L |
+| ✅ Desktop packaging — *done Phase 2 Sprint 10 (Electron win-unpack `.exe`)*: `npm run dist:win` → `release/win-unpacked/Data Mirror.exe` (239 MB), launch-verified. Bundled local model still future work | True air-gapped mode for non-technical users | L |
 | Browser companion for guided opt-outs | Nice-to-have; strict no-credential/no-auto-submit rules apply | M |
 | CLI variant (Python) for power users | Reuses adapters' logic conceptually | M |
 

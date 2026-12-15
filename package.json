@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -12,7 +13,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check:links": "node scripts/check-links.mjs",
-    "eval": "vitest run src/lib/eval/eval.test.ts"
+    "eval": "vitest run src/lib/eval/eval.test.ts",
+    "start:electron": "electron .",
+    "dist:win": "npm run build && electron-builder --win --dir"
   },
   "dependencies": {
     "fflate": "^0.8.4",
@@ -26,6 +29,8 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.5.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "eslint": "^9.29.0",
     "fake-indexeddb": "^6.0.0",
     "globals": "^15.15.0",
@@ -33,5 +38,21 @@
     "typescript-eslint": "^8.34.0",
     "vite": "^6.3.0",
     "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "com.datamirror.desktop",
+    "productName": "Data Mirror",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/main.cjs",
+      "package.json"
+    ],
+    "win": {
+      "target": "dir"
+    },
+    "asar": true
   }
 }

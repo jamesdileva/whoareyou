@@ -8,7 +8,8 @@ Data Mirror (working title, from `roughdraft.md`) takes archives you already hav
 > wizard, Google + Meta parsers, privacy gate, evidence-linked local/cloud
 > inference, dark dashboard with exports, hardened/eval-tested build
 > (53/54 traits, 0 vulnerabilities), plus the Official Records tab
-> (local broker-PDF cross-check). Remaining phase-2 backlog in
+> (local broker-PDF cross-check), opt-out assistant, and a Windows
+> `.exe` (win-unpack) desktop build. Remaining phase-2 backlog in
 > sprint-roadmap.md.
 > Privacy is the product: raw exports are never uploaded. See [privacy-security.md](privacy-security.md).
 
@@ -38,6 +39,20 @@ persona instantly — no uploads, nothing leaves the device.
 The shell has four tabs (Get my data / Analyze / My mirror / Demo mode).
 The Analyze tab's "Test parser worker" button is the Sprint 0 smoke test.
 "Delete my data" (top right) wipes everything stored in this browser.
+
+## Desktop build (.exe, Windows unpacked)
+
+```powershell
+npm run dist:win   # production build + electron-builder --win --dir
+# → release/win-unpacked/Data Mirror.exe  (portable folder; no installer)
+```
+
+The Electron shell (`electron/main.cjs`) loads the production build with
+context isolation (no node integration in the renderer), injects the same
+strict CSP as `vite preview`, and opens provider links in your system
+browser. `release/` is gitignored — rebuild artifacts locally rather than
+committing a 239 MB binary. (`npm run start:electron` runs the shell
+against an existing `dist/` build without packaging.)
 
 ## The hardest problem is not the analysis — it's getting the data
 

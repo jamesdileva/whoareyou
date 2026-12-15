@@ -19,6 +19,10 @@ build/
 .next/
 coverage/
 
+# Packaging output (electron-builder win-unpack; rebuild with npm run dist:win)
+release/
+*.exe
+
 # OS / editors
 .DS_Store
 Thumbs.db

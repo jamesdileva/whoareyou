@@ -233,6 +233,27 @@ factual: what changed, why, how it was verified.
 - Next: Phase 2 Sprint 10 (packaging .exe win-unpack) per user request
   to place it last among this batch.
 
+### 2026-12-14 — Phase 2 Sprint 10: packaging (.exe win-unpack)
+- Electron shell (`electron/main.cjs`): contextIsolation on,
+  nodeIntegration off, sandbox on; strict CSP injected via
+  session.webRequest (same posture as vite preview + file: allowances);
+  target=_blank links forced to the system browser.
+- `npm run dist:win` (electron-builder `--win --dir`) →
+  `release/win-unpacked/Data Mirror.exe` (**239 MB**, default Electron
+  icon, unsigned — SmartScreen will warn; code signing is future work).
+  Launch-verified: process starts and responds. `release/` + `*.exe`
+  gitignored — artifacts are rebuilt, never committed.
+- Dependency note: electron/electron-builder dev toolchain introduces
+  audit advisories in *build-time* packages; **production tree remains
+  0 vulnerabilities** (`npm audit --omit=dev` verified).
+- Chosen over Tauri for this batch: no Rust toolchain required, fastest
+  path to a win-unpack exe. Bundled local model remains future work.
+- Verified: dist build on every step; full test suite re-run below;
+  exe launch smoke test passed.
+- Remaining backlog (in roadmap order): timeline snapshots, more
+  sources (TikTok/X/Spotify/Netflix/Amazon/Apple/Reddit), deletion
+  guides, Apple encrypted-zip path, browser companion, Python CLI.
+
 ### YYYY-MM-DD — Title
 - What changed / why:
 - Verified:
