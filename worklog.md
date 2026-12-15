@@ -170,6 +170,33 @@ factual: what changed, why, how it was verified.
   visual check performed — honest limit).
 - Next: Sprint 7 (hardening & evaluation 🔒).
 
+### 2026-12-14 — Sprint 7: hardening & evaluation 🔒
+- Eval harness (`src/lib/eval/harness.ts`, `npm run eval`): ground-truth
+  traits per demo persona scored against rule-based profiles over seeds
+  42/7/99 → **53/54 traits, precision = recall = 0.974**. Single miss:
+  bargain-gamer seed 99 peak hour 18:00 vs trait window ≥20:00 — profile
+  reported its actual peak truthfully, so the trait was left untuned
+  (floors P≥0.85/R≥0.80 pass). Harness is profile-source-agnostic; a live
+  LLM sweep remains possible via the env-gated live test (~5 min/persona
+  on this machine's llama3.1:8b) but was not re-run for all personas.
+- Security/perf: extractor gained injectable per-entry + total (512 MB)
+  decoded caps. **Bug found by new tests and fixed:** truncated zip made
+  fflate's final push throw `invalid zip data` out of the extractor —
+  now caught, completed entries kept, corruption reported in `skipped`.
+  30k-entry perf test proves the 20k/file signal cap truncates cleanly.
+  Regression scans: no `dangerouslySetInnerHTML`, no analytics IDs in src.
+- Dependencies: `npm audit fix` alone couldn't clear advisories (fix =
+  vitest 5, breaking) → upgraded vitest 3→5.1.2, full suite green,
+  **0 vulnerabilities** (was 1 moderate + 2 critical). Added `@types/node`.
+- A11y: skip link, `:focus-visible` outlines, labelled main landmark
+  (existing progressbar/labels re-checked). Real screenshot captured via
+  Edge headless from the preview build → `docs/images/app-dark.png`,
+  visually verified (dark Wizard tab) and embedded in README.
+- Verified: typecheck/lint/test (**107 passed**, 1 skipped live)/eval/
+  build pass; preview smoke 200 (earlier builds this sprint).
+- MVP sprints complete (0–7). Next: phase 2 backlog (broker PDF
+  cross-check, opt-out assistant, timeline, more sources) — pick by value.
+
 ### YYYY-MM-DD — Title
 - What changed / why:
 - Verified:

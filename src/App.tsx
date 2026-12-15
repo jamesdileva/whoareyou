@@ -38,6 +38,9 @@ export default function App() {
 
   return (
     <div className="app">
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
       <header className="app-header">
         <div>
           <h1>Data Mirror</h1>
@@ -77,7 +80,7 @@ export default function App() {
         ))}
       </nav>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {page === "wizard" && <WizardPage />}
 
         {page === "analyze" && <AnalyzePage onReportReady={setReport} />}

@@ -4,12 +4,16 @@
 
 Data Mirror (working title, from `roughdraft.md`) takes archives you already have a legal right to download — Google Takeout, Meta / Facebook / Instagram, TikTok, and more — parses them **entirely on your machine**, and produces a transparent report: inferred demographics, psychographics, in-market intent (IAB segments), and the surprising or wrong inferences made about you. A later phase cross-checks this against official broker/screening records (LexisNexis, credit reports) to flag discrepancies.
 
-> Status: **Sprint 6 complete** — dark-first dashboard ("My mirror" tab)
-> with tier banner, confidence gauges, segment tags and anomalies;
-> exports as Markdown, print-to-PDF, or a redacted share card. Inference
-> (Sprint 5) runs locally via Ollama or BYOK cloud through the privacy
-> gate. Sprint 7 (hardening & evaluation) is next.
+> Status: **MVP complete (Sprints 0–7)** — acquisition wizard, Google +
+> Meta parsers, cross-source normalization, privacy gate, evidence-linked
+> local/cloud inference, dark dashboard with exports, and a hardened,
+> eval-tested build (53/54 ground-truth traits, 0 dependency
+> vulnerabilities). Phase 2 backlog is in sprint-roadmap.md.
 > Privacy is the product: raw exports are never uploaded. See [privacy-security.md](privacy-security.md).
+
+![Data Mirror — Acquisition Wizard in dark mode (real screenshot of the Sprint 7 build)](docs/images/app-dark.png)
+
+*The Acquisition Wizard in the dark-first theme (a light toggle is in the header).*
 
 ## Running locally
 
@@ -23,6 +27,7 @@ npm run preview # serves dist/ with the strict production CSP
 npm test        # Vitest (includes redaction + storage-delete tests)
 npm run typecheck; npm run lint
 npm run check:links  # verify provider URLs in src/config/sources.ts still resolve
+npm run eval         # ground-truth precision/recall over synthetic personas (Sprint 7)
 ```
 
 Try it: tab 1 walks you through requesting a Google/Meta export (and

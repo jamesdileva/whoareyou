@@ -31,11 +31,16 @@ export interface ExtractResult {
 export interface UnzipOptions {
   shouldCancel?: () => boolean;
   onEntry?: (path: string) => void;
+  /** Decoded-size cap per entry (default 64 MB). Injectable for tests. */
+  maxEntryBytes?: number;
+  /** Decoded-size cap across all kept entries (default 512 MB). */
+  maxTotalBytes?: number;
 }
 
 const TEXT_ENTRY_RE = /\.(json|html?|txt|csv|tsv|js)$/i;
 const MAX_ENTRIES = 100_000;
-const MAX_ENTRY_BYTES = 64 * 1024 * 1024; // decoded, per entry
+const DEFAULT_MAX_ENTRY_BYTES = 64 * 1024 * 1024;
+const DEFAULT_MAX_TOTAL_BYTES = 512 * 1024 * 1024;
 const SLICE_BYTES = 1024 * 1024;
 
 export function isSafeEntryPath(path: string): boolean {
@@ -48,9 +53,13 @@ export async function unzipTextEntries(
   data: Uint8Array,
   opts: UnzipOptions = {},
 ): Promise<ExtractResult> {
+  const maxEntryBytes = opts.maxEntryBytes ?? DEFAULT_MAX_ENTRY_BYTES;
+  const maxTotalBytes = opts.maxTotalBytes ?? DEFAULT_MAX_TOTAL_BYTES;
   const entries: ExtractedEntry[] = [];
   const skipped: ExtractResult["skipped"] = [];
   const pending: Promise<void>[] = [];
+  const resolvers: (() => void)[] = [];
+  let keptBytes = 0;
 
   const unzip = new Unzip(() => {});
   unzip.register(UnzipPassThrough); // stored (0)
@@ -70,6 +79,10 @@ export async function unzipTextEntries(
       keep = false;
       skipped.push({ path, reason: "entry-count cap reached" });
     }
+    if (keep && keptBytes >= maxTotalBytes) {
+      keep = false;
+      skipped.push({ path, reason: "total decoded-size cap reached" });
+    }
 
     const chunks: Uint8Array[] = [];
     let totalBytes = 0;
@@ -77,6 +90,7 @@ export async function unzipTextEntries(
 
     pending.push(
       new Promise<void>((resolve) => {
+        resolvers.push(resolve);
         file.ondata = (err, chunk, final) => {
           if (err) {
             skipped.push({ path, reason: `decompression error: ${err.message}` });
@@ -85,16 +99,21 @@ export async function unzipTextEntries(
           }
           if (keep && !tooLarge) {
             totalBytes += chunk.length;
-            if (totalBytes > MAX_ENTRY_BYTES) {
+            if (totalBytes > maxEntryBytes) {
               tooLarge = true;
               keep = false;
-              skipped.push({ path, reason: "entry exceeds 64 MB decoded cap" });
+              skipped.push({ path, reason: `entry exceeds ${Math.round(maxEntryBytes / (1024 * 1024))} MB decoded cap` });
             } else {
               chunks.push(chunk);
             }
           }
           if (final) {
+            if (keep && keptBytes + totalBytes > maxTotalBytes) {
+              skipped.push({ path, reason: "total decoded-size cap reached" });
+              keep = false;
+            }
             if (keep) {
+              keptBytes += totalBytes;
               const merged = new Uint8Array(totalBytes);
               let offset = 0;
               for (const c of chunks) {
@@ -111,13 +130,25 @@ export async function unzipTextEntries(
     );
   };
 
-  for (let offset = 0; offset < data.length; offset += SLICE_BYTES) {
+  try {
+    for (let offset = 0; offset < data.length; offset += SLICE_BYTES) {
+      if (opts.shouldCancel?.()) throw new ArchiveCancelledError();
+      const end = Math.min(offset + SLICE_BYTES, data.length);
+      unzip.push(data.subarray(offset, end), false);
+    }
     if (opts.shouldCancel?.()) throw new ArchiveCancelledError();
-    const end = Math.min(offset + SLICE_BYTES, data.length);
-    unzip.push(data.subarray(offset, end), false);
+    unzip.push(new Uint8Array(0), true);
+  } catch (err) {
+    if (err instanceof ArchiveCancelledError) throw err;
+    // Corrupt/truncated archive: keep entries completed so far, release
+    // any in-flight entry promises (their data is incomplete, dropped),
+    // and report at archive level instead of throwing (Sprint 7 fix).
+    skipped.push({
+      path: "(archive)",
+      reason: `corrupt or truncated archive (${err instanceof Error ? err.message : String(err)}) — keeping ${entries.length} completed entr${entries.length === 1 ? "y" : "ies"}`,
+    });
+    for (const resolve of resolvers) resolve();
   }
-  if (opts.shouldCancel?.()) throw new ArchiveCancelledError();
-  unzip.push(new Uint8Array(0), true);
   await Promise.all(pending);
 
   return { entries, skipped };
@@ -126,7 +157,7 @@ export async function unzipTextEntries(
 /** Reads a non-zip text file directly (already-unzipped export folders). */
 export async function readTextFile(file: File): Promise<ExtractedEntry | null> {
   if (!TEXT_ENTRY_RE.test(file.name)) return null;
-  if (file.size > MAX_ENTRY_BYTES) return null;
+  if (file.size > DEFAULT_MAX_ENTRY_BYTES) return null;
   return { path: file.name, text: await file.text() };
 }
 

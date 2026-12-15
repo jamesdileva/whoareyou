@@ -11,7 +11,8 @@
     "lint": "eslint src vite.config.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check:links": "node scripts/check-links.mjs"
+    "check:links": "node scripts/check-links.mjs",
+    "eval": "vitest run src/lib/eval/eval.test.ts"
   },
   "dependencies": {
     "fflate": "^0.8.4",
@@ -20,6 +21,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.29.0",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.5.0",
@@ -29,6 +31,6 @@
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.34.0",
     "vite": "^6.3.0",
-    "vitest": "^3.2.0"
+    "vitest": "^5.1.2"
   }
 }

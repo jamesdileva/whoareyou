@@ -84,12 +84,12 @@ no real user data anywhere in the repo, docs/worklog updated, privacy rules
 ## Sprint 7 — Hardening & evaluation (M)
 *Goal: trust it with real data.*
 
-- [ ] Evaluation harness: synthetic ground-truth personas → inferred-vs-actual precision/recall; tune prompts/chunking 🔒
-- [ ] Perf pass on large fixtures; memory caps; error recovery mid-parse
-- [ ] Security pass: zip-slip, malicious names, CSP review, dependency audit
-- [ ] Accessibility pass (keyboard, contrast, screen-reader labels); README screenshots
+- [x] Evaluation harness: synthetic ground-truth personas → inferred-vs-actual precision/recall; tune prompts/chunking 🔒 — `src/lib/eval/harness.ts` + `npm run eval`; **53/54 traits, precision = recall = 0.974** over 3 personas × 3 seeds (rule-based profiles; harness is LLM-ready, live sweep deferred — ~5 min/persona). One honest miss kept untuned: bargain-gamer seed 99 peak hour 18:00 vs trait ≥20:00.
+- [x] Perf pass on large fixtures; memory caps; error recovery mid-parse — 30k-entry fixture truncates at documented 20k cap; total decoded cap (512 MB) added; **bug found+fixed**: truncated zip threw out of fflate instead of degrading — extractor now keeps completed entries and reports the corruption.
+- [x] Security pass: zip-slip, malicious names, CSP review, dependency audit — path guards + regressions tested; CSP re-verified via preview headers; **vitest 3→5 upgrade clears all advisories (0 vulnerabilities)**; `@types/node` added; scans assert no `dangerouslySetInnerHTML`/analytics in src.
+- [x] Accessibility pass (keyboard, contrast, screen-reader labels); README screenshots — skip link, `:focus-visible` outlines, main landmark; real Edge-headless screenshot of the dark Wizard embedded in README (visually verified). No automated axe/device pass — honest limit.
 
-**Accept:** eval results recorded in worklog; a deliberately nasty zip fails safe.
+**Accept:** ✅ met 2026-12-14 — eval numbers in worklog; nasty-zip suite (zip-slip, binary, oversize, total-cap, truncation, cancel) fails safe with reasons, never crashes.
 
 ---
 
